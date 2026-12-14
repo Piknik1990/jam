@@ -1,9 +1,13 @@
 import { useSession } from './useSession'
-import { sampleSquare, spellChord } from '../engine/chords'
+import { sampleProgression, spellChord } from '../engine/chords'
+import { barsPerSquare } from '../engine/session'
 
 export default function JamScreen() {
-  const { settings } = useSession()
-  const chords = sampleSquare(settings.tonic, settings.size)
+  const { settings, currentBar } = useSession()
+  const perSquare = barsPerSquare(settings.size)
+  const all = sampleProgression(settings.tonic, perSquare * 2)
+  const current = all.slice(0, perSquare)
+  const next = all.slice(perSquare)
 
   return (
     <main className="jam-screen">
@@ -14,16 +18,34 @@ export default function JamScreen() {
         </div>
       </div>
 
-      <div className="jam-bars">
-        {chords.map((chord, i) => (
-          <div
-            key={i}
-            className={i === 0 ? 'jam-bar active' : 'jam-bar'}
-            aria-current={i === 0 ? 'true' : undefined}
-          >
-            {spellChord(chord)}
-          </div>
-        ))}
+      <div className="jam-current">
+        <div className="jam-square" role="list">
+          {current.map((chord, i) => {
+            const cls =
+              i < currentBar ? 'jam-bar past' : i === currentBar ? 'jam-bar active' : 'jam-bar'
+            return (
+              <div
+                key={i}
+                className={cls}
+                role="listitem"
+                aria-current={i === currentBar ? 'step' : undefined}
+              >
+                {spellChord(chord)}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="jam-next" aria-label="Следующий квадрат">
+        <span className="next-label">СЛЕДУЮЩИЙ КВАДРАТ</span>
+        <div className="jam-square-next" role="list">
+          {next.map((chord, i) => (
+            <div key={i} className="jam-bar-next" role="listitem">
+              {spellChord(chord)}
+            </div>
+          ))}
+        </div>
       </div>
     </main>
   )

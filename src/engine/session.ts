@@ -55,6 +55,8 @@ export interface Session {
   setSettings: (patch: Partial<SessionSettings>) => void
   getPhase: () => Phase
   setPhase: (phase: Phase) => void
+  getCurrentBar: () => number
+  setCurrentBar: (bar: number) => void
   subscribe: (listener: () => void) => () => void
 }
 
@@ -63,6 +65,7 @@ export function createSession(
 ): Session {
   let settings: SessionSettings = { ...initial }
   let phase: Phase = 'setup'
+  let currentBar = 0
   const listeners = new Set<() => void>()
   const notify = () => {
     for (const listener of listeners) listener()
@@ -77,6 +80,11 @@ export function createSession(
     getPhase: () => phase,
     setPhase: (next) => {
       phase = next
+      notify()
+    },
+    getCurrentBar: () => currentBar,
+    setCurrentBar: (bar) => {
+      currentBar = bar
       notify()
     },
     subscribe: (listener) => {
