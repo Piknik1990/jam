@@ -43,6 +43,10 @@ export function barsPerSquare(size: string): number {
   return Number(size.split('/')[0])
 }
 
+export function beatsPerBar(size: string): number {
+  return Number(size.split('/')[0])
+}
+
 export function barDurationMs(size: string, tempo: number): number {
   const [numerator, denominator] = size.split('/').map(Number)
   return (numerator * (60 / tempo) * (4 / denominator)) * 1000

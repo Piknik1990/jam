@@ -1,8 +1,21 @@
+import { beatsPerBar } from './session'
+
 export type Quality = 'major' | 'minor' | 'diminished'
 
 export interface Chord {
   root: number
   quality: Quality
+}
+
+/** Такт — массив долей (аккорд на каждой доле). */
+export type Bar = Chord[]
+
+/** План джема — последовательность тактов. */
+export type Plan = Bar[]
+
+export interface Segment {
+  chord: Chord
+  beats: number
 }
 
 const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
@@ -66,14 +79,31 @@ export function diatonicChordsOf(tonic: Chord): Chord[] {
   }))
 }
 
-export function diatonicChords(tonic: string): Chord[] {
-  return diatonicChordsOf(parseTonic(tonic))
+/** Объединяет соседние доли с одинаковым аккордом в сегменты. */
+export function mergeSegments(bar: Bar): Segment[] {
+  const segments: Segment[] = []
+  for (const chord of bar) {
+    const last = segments[segments.length - 1]
+    if (last && last.chord.root === chord.root && last.chord.quality === chord.quality) {
+      last.beats += 1
+    } else {
+      segments.push({ chord, beats: 1 })
+    }
+  }
+  return segments
 }
 
-/** Пример прогрессии для отображения: цикл i–iv–v–III–VI (минор) / I–IV–V–vi–ii (мажор). Epic 3 заменит генератором. */
-export function sampleProgression(tonic: string, totalBars: number): Chord[] {
+/** Пример плана для отображения: один аккорд на такт. Epic 3 заменит генератором. */
+export function samplePlan(tonic: string, size: string): Plan {
   const t = parseTonic(tonic)
   const d = diatonicChordsOf(t)
   const pattern = t.quality === 'minor' ? [0, 3, 4, 2, 5] : [0, 3, 4, 5, 1]
-  return Array.from({ length: totalBars }, (_, i) => d[pattern[i % pattern.length]])
+  const bpb = beatsPerBar(size)
+  const totalBars = bpb * 2
+  const bars: Bar[] = []
+  for (let b = 0; b < totalBars; b++) {
+    const chord = d[pattern[b % pattern.length]]
+    bars.push(Array.from({ length: bpb }, () => chord))
+  }
+  return bars
 }

@@ -242,14 +242,42 @@ body {
   min-width: 160px;
   min-height: 110px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 46px;
-  font-weight: 700;
   border-radius: var(--radius-md);
   border: 2px solid var(--border-input);
   background: var(--surface);
   color: var(--text-primary);
+}
+
+.bar-segment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+.bar-segment + .bar-segment {
+  border-left: 2px solid var(--bar-sep);
+}
+
+.seg-chord {
+  font-size: 42px;
+  font-weight: 700;
+}
+
+.seg-beats {
+  display: flex;
+  gap: 5px;
+}
+
+.beat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
 }
 
 .jam-bar.active {
@@ -271,12 +299,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
-  font-weight: 700;
+  gap: 10px;
+  padding: 8px 14px;
   border-radius: var(--radius-md);
   border: 2px dashed var(--accent-next);
   background: transparent;
   color: var(--text-secondary);
+}
+
+.next-seg {
+  font-size: 24px;
+  font-weight: 700;
 }
 
 .countin-squares {

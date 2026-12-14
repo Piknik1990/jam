@@ -1,13 +1,13 @@
 import { useSession } from './useSession'
-import { sampleProgression, spellChord } from '../engine/chords'
+import { mergeSegments, samplePlan, spellChord } from '../engine/chords'
 import { barsPerSquare } from '../engine/session'
 
 export default function JamScreen() {
   const { settings, currentBar } = useSession()
   const perSquare = barsPerSquare(settings.size)
-  const all = sampleProgression(settings.tonic, perSquare * 2)
-  const current = all.slice(0, perSquare)
-  const next = all.slice(perSquare)
+  const plan = samplePlan(settings.tonic, settings.size)
+  const current = plan.slice(0, perSquare)
+  const next = plan.slice(perSquare)
 
   return (
     <main className="jam-screen">
@@ -19,8 +19,8 @@ export default function JamScreen() {
       </div>
 
       <div className="jam-current">
-        <div className="jam-square" role="list">
-          {current.map((chord, i) => {
+        <div className="jam-square" role="list" aria-label="Текущий квадрат">
+          {current.map((bar, i) => {
             const cls =
               i < currentBar ? 'jam-bar past' : i === currentBar ? 'jam-bar active' : 'jam-bar'
             return (
@@ -28,9 +28,22 @@ export default function JamScreen() {
                 key={i}
                 className={cls}
                 role="listitem"
-                aria-current={i === currentBar ? 'step' : undefined}
+                aria-current={i === currentBar ? 'true' : undefined}
               >
-                {spellChord(chord)}
+                {mergeSegments(bar).map((seg, j) => (
+                  <div
+                    key={j}
+                    className="bar-segment"
+                    aria-label={`${spellChord(seg.chord)}, ${seg.beats} доли`}
+                  >
+                    <span className="seg-chord">{spellChord(seg.chord)}</span>
+                    <span className="seg-beats" aria-hidden="true">
+                      {Array.from({ length: seg.beats }, (_, k) => (
+                        <i key={k} className="beat-dot" />
+                      ))}
+                    </span>
+                  </div>
+                ))}
               </div>
             )
           })}
@@ -40,9 +53,13 @@ export default function JamScreen() {
       <div className="jam-next" aria-label="Следующий квадрат">
         <span className="next-label">СЛЕДУЮЩИЙ КВАДРАТ</span>
         <div className="jam-square-next" role="list">
-          {next.map((chord, i) => (
+          {next.map((bar, i) => (
             <div key={i} className="jam-bar-next" role="listitem">
-              {spellChord(chord)}
+              {mergeSegments(bar).map((seg, j) => (
+                <span key={j} className="next-seg">
+                  {spellChord(seg.chord)}
+                </span>
+              ))}
             </div>
           ))}
         </div>
