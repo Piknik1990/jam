@@ -34,6 +34,7 @@ export default function JamScreen() {
                   <div
                     key={j}
                     className="bar-segment"
+                    style={{ flex: seg.beats }}
                     aria-label={`${spellChord(seg.chord)}, ${seg.beats} доли`}
                   >
                     <span className="seg-chord">{spellChord(seg.chord)}</span>

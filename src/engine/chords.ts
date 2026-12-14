@@ -93,7 +93,7 @@ export function mergeSegments(bar: Bar): Segment[] {
   return segments
 }
 
-/** Пример плана для отображения: один аккорд на такт. Epic 3 заменит генератором. */
+/** Пример плана для отображения: два аккорда на такт (смена посередине). Epic 3 заменит генератором. */
 export function samplePlan(tonic: string, size: string): Plan {
   const t = parseTonic(tonic)
   const d = diatonicChordsOf(t)
@@ -102,8 +102,12 @@ export function samplePlan(tonic: string, size: string): Plan {
   const totalBars = bpb * 2
   const bars: Bar[] = []
   for (let b = 0; b < totalBars; b++) {
-    const chord = d[pattern[b % pattern.length]]
-    bars.push(Array.from({ length: bpb }, () => chord))
+    const firstBeats = Math.ceil(bpb / 2)
+    const chordA = d[pattern[(b * 2) % pattern.length]]
+    const chordB = d[pattern[(b * 2 + 1) % pattern.length]]
+    const bar: Chord[] = Array.from({ length: firstBeats }, () => chordA)
+    for (let beat = firstBeats; beat < bpb; beat++) bar.push(chordB)
+    bars.push(bar)
   }
   return bars
 }
