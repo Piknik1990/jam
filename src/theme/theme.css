@@ -8,6 +8,7 @@
   --text-secondary: #98a2b3;
   --accent: #ffc247;
   --accent-foreground: #111827;
+  --accent-glow: rgba(255, 194, 71, 0.25);
   --accent-next: #4cc2ff;
   --accent-warn: #ffb020;
   --tonic: #5be08a;

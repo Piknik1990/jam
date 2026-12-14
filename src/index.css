@@ -159,8 +159,7 @@ body {
   font-weight: 700;
 }
 
-.countin-screen,
-.jam-screen {
+.countin-screen {
   min-height: 100%;
   display: flex;
   flex-direction: column;
@@ -168,6 +167,71 @@ body {
   justify-content: center;
   gap: 32px;
   padding: 32px;
+}
+
+.jam-screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 44px;
+}
+
+.jam-topbar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.tonic-badge {
+  display: flex;
+  flex-direction: column;
+  border: 3px solid var(--tonic);
+  color: var(--tonic);
+  border-radius: var(--radius-lg);
+  padding: 12px 28px;
+}
+
+.tonic-label {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+}
+
+.tonic-value {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.jam-bars {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.jam-bar {
+  min-width: 160px;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-input);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.jam-bar.active {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow);
 }
 
 .countin-squares {
@@ -193,7 +257,3 @@ body {
   border-color: var(--accent);
 }
 
-.jam-note {
-  color: var(--text-secondary);
-  font-size: 18px;
-}
