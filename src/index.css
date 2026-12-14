@@ -137,3 +137,24 @@ body {
 .btn-primary:active {
   background: #f0b23a;
 }
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 24px;
+  border: 2px solid var(--border-input);
+  border-radius: var(--radius-lg);
+}
+
+.preview-label {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.preview-value {
+  font-size: 28px;
+  font-weight: 700;
+}

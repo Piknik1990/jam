@@ -1,9 +1,25 @@
+import { useState } from 'react'
 import { useSession } from './useSession'
-import { SIZE_DENOMINATORS, SIZE_NUMERATORS, TONIC_OPTIONS } from '../engine/session'
+import {
+  SIZE_DENOMINATORS,
+  SIZE_NUMERATORS,
+  TONIC_OPTIONS,
+  generateRandomSettings,
+  type SessionSettings,
+} from '../engine/session'
 
 export default function StartScreen() {
   const [settings, setSettings] = useSession()
+  const [preview, setPreview] = useState<SessionSettings | null>(null)
   const [numerator, denominator] = settings.size.split('/').map(Number)
+
+  const handleStart = () => {
+    const next = settings.mode === 'random' ? generateRandomSettings() : settings
+    if (settings.mode === 'random') {
+      setSettings(next)
+    }
+    setPreview(next)
+  }
 
   return (
     <main className="start-screen">
@@ -58,10 +74,11 @@ export default function StartScreen() {
               ))}
             </select>
           </label>
-          <label className="field">
+          <div className="field">
             <span>Размер</span>
             <span className="size-inputs">
               <select
+                aria-label="Числитель размера"
                 value={numerator}
                 onChange={(e) => setSettings({ size: `${e.target.value}/${denominator}` })}
               >
@@ -73,6 +90,7 @@ export default function StartScreen() {
               </select>
               <span className="size-sep">/</span>
               <select
+                aria-label="Знаменатель размера"
                 value={denominator}
                 onChange={(e) => setSettings({ size: `${numerator}/${e.target.value}` })}
               >
@@ -83,13 +101,22 @@ export default function StartScreen() {
                 ))}
               </select>
             </span>
-          </label>
+          </div>
         </div>
       )}
 
-      <button type="button" className="btn-primary">
+      <button type="button" className="btn-primary" onClick={handleStart}>
         Старт
       </button>
+
+      {preview && (
+        <div className="preview">
+          <span className="preview-label">Будет сыграно</span>
+          <span className="preview-value">
+            {preview.tempo} BPM · {preview.tonic} · {preview.size}
+          </span>
+        </div>
+      )}
     </main>
   )
 }
