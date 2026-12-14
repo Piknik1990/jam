@@ -72,10 +72,11 @@ export function diatonicChords(tonic: string): Chord[] {
   return diatonicChordsOf(parseTonic(tonic))
 }
 
-/** Пример квадрата для отображения: i–iv–v–III (минор) / I–IV–V–vi (мажор). Epic 3 заменит генератором. */
+/** Пример квадрата для отображения: цикл i–iv–v–III (минор) / I–IV–V–vi (мажор). Epic 3 заменит генератором. */
 export function sampleSquare(tonic: string, size: string): Chord[] {
   const t = parseTonic(tonic)
   const d = diatonicChordsOf(t)
   const pattern = t.quality === 'minor' ? [0, 3, 4, 2] : [0, 3, 4, 5]
-  return pattern.slice(0, barsPerSquare(size)).map((i) => d[i])
+  const count = barsPerSquare(size)
+  return Array.from({ length: count }, (_, i) => d[pattern[i % pattern.length]])
 }

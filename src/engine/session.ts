@@ -40,7 +40,7 @@ export function generateRandomSettings(): SessionSettings {
 }
 
 export function barsPerSquare(size: string): number {
-  return size === '3/4' ? 3 : 4
+  return Number(size.split('/')[0])
 }
 
 export function barDurationMs(size: string, tempo: number): number {
