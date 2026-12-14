@@ -7,9 +7,11 @@
   --text-primary: #f5f7fa;
   --text-secondary: #98a2b3;
   --accent: #ffc247;
+  --accent-foreground: #111827;
   --accent-next: #4cc2ff;
   --accent-warn: #ffb020;
   --tonic: #5be08a;
+  --border-input: #6b7280;
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
