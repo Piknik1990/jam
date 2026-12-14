@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSession } from './useSession'
 import { barDurationMs, barsPerSquare } from '../engine/session'
+import { parseTonic, spellChord } from '../engine/chords'
 
 export default function CountinScreen() {
   const { settings, setPhase } = useSession()
@@ -46,7 +47,8 @@ export default function CountinScreen() {
         ))}
       </div>
       <p className="preview-value">
-        {settings.tempo} BPM · {settings.tonic} · {settings.size}
+        {settings.tempo} BPM · {spellChord(parseTonic(settings.tonic), settings.useFlats)} ·{' '}
+        {settings.size}
       </p>
     </main>
   )

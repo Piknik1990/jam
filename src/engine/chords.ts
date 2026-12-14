@@ -20,6 +20,8 @@ export interface Segment {
 
 const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+
 const LETTER_INDEX: Record<string, number> = {
   C: 0,
   D: 2,
@@ -50,8 +52,9 @@ const MAJOR_OFFSETS: [number, Quality][] = [
   [11, 'diminished'],
 ]
 
-export function spellChord(chord: Chord): string {
-  const name = SHARP_NAMES[chord.root]
+export function spellChord(chord: Chord, useFlats = false): string {
+  const names = useFlats ? FLAT_NAMES : SHARP_NAMES
+  const name = names[chord.root]
   if (chord.quality === 'major') return name
   if (chord.quality === 'minor') return name + 'm'
   return name + 'dim'

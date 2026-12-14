@@ -5,6 +5,7 @@ export interface SessionSettings {
   tempo: number
   tonic: string
   size: string
+  useFlats: boolean
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -12,6 +13,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   tempo: 100,
   tonic: 'Am',
   size: '4/4',
+  useFlats: false,
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
@@ -30,7 +32,8 @@ function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
-export function generateRandomSettings(): SessionSettings {
+/** Генерирует случайные поля (темп/тоника/размер) как частичный патч — setSettings сольёт их, не сбрасывая useFlats. */
+export function generateRandomSettings(): Partial<SessionSettings> {
   return {
     mode: 'random',
     tempo: randomInt(RANDOM_TEMPO_MIN, RANDOM_TEMPO_MAX),

@@ -1,21 +1,33 @@
 import { useSession } from './useSession'
-import { mergeSegments, samplePlan, spellChord } from '../engine/chords'
+import { mergeSegments, parseTonic, samplePlan, spellChord } from '../engine/chords'
 import { barsPerSquare } from '../engine/session'
 
 export default function JamScreen() {
-  const { settings, currentBar } = useSession()
+  const { settings, currentBar, setSettings } = useSession()
   const perSquare = barsPerSquare(settings.size)
   const plan = samplePlan(settings.tonic, settings.size)
   const current = plan.slice(0, perSquare)
   const next = plan.slice(perSquare)
+  const flats = settings.useFlats
 
   return (
     <main className="jam-screen">
       <div className="jam-topbar">
         <div className="tonic-badge">
           <span className="tonic-label">ТОНИКА</span>
-          <span className="tonic-value">{settings.tonic}</span>
+          <span className="tonic-value">
+            {spellChord(parseTonic(settings.tonic), flats)}
+          </span>
         </div>
+        <button
+          type="button"
+          className="accidental-toggle"
+          onClick={() => setSettings({ useFlats: !flats })}
+          aria-pressed={flats}
+          aria-label="Переключить запись диезов/бемолей"
+        >
+          {flats ? '♭ Бемоли' : '♯ Диезы'}
+        </button>
       </div>
 
       <div className="jam-current">
@@ -35,9 +47,9 @@ export default function JamScreen() {
                     key={j}
                     className="bar-segment"
                     style={{ flex: seg.beats }}
-                    aria-label={`${spellChord(seg.chord)}, ${seg.beats} доли`}
+                    aria-label={`${spellChord(seg.chord, flats)}, ${seg.beats} доли`}
                   >
-                    <span className="seg-chord">{spellChord(seg.chord)}</span>
+                    <span className="seg-chord">{spellChord(seg.chord, flats)}</span>
                     <span className="seg-beats" aria-hidden="true">
                       {Array.from({ length: seg.beats }, (_, k) => (
                         <i key={k} className="beat-dot" />
@@ -58,7 +70,7 @@ export default function JamScreen() {
             <div key={i} className="jam-bar-next" role="listitem">
               {mergeSegments(bar).map((seg, j) => (
                 <span key={j} className="next-seg">
-                  {spellChord(seg.chord)}
+                  {spellChord(seg.chord, flats)}
                 </span>
               ))}
             </div>
