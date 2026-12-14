@@ -39,9 +39,22 @@ export function generateRandomSettings(): SessionSettings {
   }
 }
 
+export function barsPerSquare(size: string): number {
+  return size === '3/4' ? 3 : 4
+}
+
+export function barDurationMs(size: string, tempo: number): number {
+  const [numerator, denominator] = size.split('/').map(Number)
+  return (numerator * (60 / tempo) * (4 / denominator)) * 1000
+}
+
+export type Phase = 'setup' | 'countin' | 'playing' | 'paused'
+
 export interface Session {
   getSettings: () => SessionSettings
   setSettings: (patch: Partial<SessionSettings>) => void
+  getPhase: () => Phase
+  setPhase: (phase: Phase) => void
   subscribe: (listener: () => void) => () => void
 }
 
@@ -49,13 +62,22 @@ export function createSession(
   initial: SessionSettings = { ...defaultSettings },
 ): Session {
   let settings: SessionSettings = { ...initial }
+  let phase: Phase = 'setup'
   const listeners = new Set<() => void>()
+  const notify = () => {
+    for (const listener of listeners) listener()
+  }
 
   return {
     getSettings: () => settings,
     setSettings: (patch) => {
       settings = { ...settings, ...patch }
-      for (const listener of listeners) listener()
+      notify()
+    },
+    getPhase: () => phase,
+    setPhase: (next) => {
+      phase = next
+      notify()
     },
     subscribe: (listener) => {
       listeners.add(listener)

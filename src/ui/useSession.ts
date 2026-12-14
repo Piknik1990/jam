@@ -1,16 +1,28 @@
 import { useSyncExternalStore } from 'react'
-import { createSession, type SessionSettings } from '../engine/session'
+import { createSession, type Phase, type SessionSettings } from '../engine/session'
 
 const session = createSession()
 
-export function useSession(): [
-  SessionSettings,
-  (patch: Partial<SessionSettings>) => void,
-] {
+export function useSession(): {
+  settings: SessionSettings
+  phase: Phase
+  setSettings: (patch: Partial<SessionSettings>) => void
+  setPhase: (phase: Phase) => void
+} {
   const settings = useSyncExternalStore(
     session.subscribe,
     session.getSettings,
     session.getSettings,
   )
-  return [settings, session.setSettings]
+  const phase = useSyncExternalStore(
+    session.subscribe,
+    session.getPhase,
+    session.getPhase,
+  )
+  return {
+    settings,
+    phase,
+    setSettings: session.setSettings,
+    setPhase: session.setPhase,
+  }
 }

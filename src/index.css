@@ -158,3 +158,42 @@ body {
   font-size: 28px;
   font-weight: 700;
 }
+
+.countin-screen,
+.jam-screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 32px;
+}
+
+.countin-squares {
+  display: flex;
+  gap: 24px;
+}
+
+.countin-square {
+  display: flex;
+  gap: 12px;
+}
+
+.countin-bar {
+  width: 72px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-input);
+  background: var(--surface);
+}
+
+.countin-bar.lit {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.jam-note {
+  color: var(--text-secondary);
+  font-size: 18px;
+}

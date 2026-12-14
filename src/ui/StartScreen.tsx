@@ -1,24 +1,22 @@
-import { useState } from 'react'
 import { useSession } from './useSession'
 import {
   SIZE_DENOMINATORS,
   SIZE_NUMERATORS,
   TONIC_OPTIONS,
   generateRandomSettings,
-  type SessionSettings,
 } from '../engine/session'
 
 export default function StartScreen() {
-  const [settings, setSettings] = useSession()
-  const [preview, setPreview] = useState<SessionSettings | null>(null)
+  const { settings, setSettings, setPhase } = useSession()
   const [numerator, denominator] = settings.size.split('/').map(Number)
 
   const handleStart = () => {
-    const next = settings.mode === 'random' ? generateRandomSettings() : settings
     if (settings.mode === 'random') {
-      setSettings(next)
+      setSettings(generateRandomSettings())
+    } else if (!Number.isFinite(settings.tempo) || settings.tempo <= 0) {
+      setSettings({ tempo: 100 })
     }
-    setPreview(next)
+    setPhase('countin')
   }
 
   return (
@@ -108,15 +106,6 @@ export default function StartScreen() {
       <button type="button" className="btn-primary" onClick={handleStart}>
         Старт
       </button>
-
-      {preview && (
-        <div className="preview">
-          <span className="preview-label">Будет сыграно</span>
-          <span className="preview-value">
-            {preview.tempo} BPM · {preview.tonic} · {preview.size}
-          </span>
-        </div>
-      )}
     </main>
   )
 }
