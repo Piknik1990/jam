@@ -70,10 +70,10 @@ export function diatonicChords(tonic: string): Chord[] {
   return diatonicChordsOf(parseTonic(tonic))
 }
 
-/** Пример прогрессии для отображения: цикл i–iv–v–III (минор) / I–IV–V–vi (мажор). Epic 3 заменит генератором. */
+/** Пример прогрессии для отображения: цикл i–iv–v–III–VI (минор) / I–IV–V–vi–ii (мажор). Epic 3 заменит генератором. */
 export function sampleProgression(tonic: string, totalBars: number): Chord[] {
   const t = parseTonic(tonic)
   const d = diatonicChordsOf(t)
-  const pattern = t.quality === 'minor' ? [0, 3, 4, 2] : [0, 3, 4, 5]
+  const pattern = t.quality === 'minor' ? [0, 3, 4, 2, 5] : [0, 3, 4, 5, 1]
   return Array.from({ length: totalBars }, (_, i) => d[pattern[i % pattern.length]])
 }
