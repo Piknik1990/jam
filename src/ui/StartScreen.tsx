@@ -1,7 +1,9 @@
 import { useSession } from './useSession'
+import { SIZE_DENOMINATORS, SIZE_NUMERATORS, TONIC_OPTIONS } from '../engine/session'
 
 export default function StartScreen() {
   const [settings, setSettings] = useSession()
+  const [numerator, denominator] = settings.size.split('/').map(Number)
 
   return (
     <main className="start-screen">
@@ -13,21 +15,21 @@ export default function StartScreen() {
           <input
             type="radio"
             name="mode"
-            value="manual"
-            checked={settings.mode === 'manual'}
-            onChange={() => setSettings({ mode: 'manual' })}
-          />
-          Настройка
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="mode"
             value="random"
             checked={settings.mode === 'random'}
             onChange={() => setSettings({ mode: 'random' })}
           />
           Рендом
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="mode"
+            value="manual"
+            checked={settings.mode === 'manual'}
+            onChange={() => setSettings({ mode: 'manual' })}
+          />
+          Настройка
         </label>
       </fieldset>
 
@@ -45,19 +47,42 @@ export default function StartScreen() {
           </label>
           <label className="field">
             <span>Тоника</span>
-            <input
-              type="text"
+            <select
               value={settings.tonic}
               onChange={(e) => setSettings({ tonic: e.target.value })}
-            />
+            >
+              {TONIC_OPTIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span>Размер</span>
-            <input
-              type="text"
-              value={settings.size}
-              onChange={(e) => setSettings({ size: e.target.value })}
-            />
+            <span className="size-inputs">
+              <select
+                value={numerator}
+                onChange={(e) => setSettings({ size: `${e.target.value}/${denominator}` })}
+              >
+                {SIZE_NUMERATORS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              <span className="size-sep">/</span>
+              <select
+                value={denominator}
+                onChange={(e) => setSettings({ size: `${numerator}/${e.target.value}` })}
+              >
+                {SIZE_DENOMINATORS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </span>
           </label>
         </div>
       )}

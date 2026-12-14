@@ -8,11 +8,20 @@ export interface SessionSettings {
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
-  mode: 'manual',
+  mode: 'random',
   tempo: 100,
   tonic: 'Am',
   size: '4/4',
 })
+
+export const TONIC_OPTIONS: readonly string[] = [
+  'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B',
+  'Cm', 'C#m', 'Dm', 'D#m', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'A#m', 'Bm',
+]
+
+export const SIZE_NUMERATORS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+
+export const SIZE_DENOMINATORS: readonly number[] = [1, 2, 4, 8, 16]
 
 export interface Session {
   getSettings: () => SessionSettings
