@@ -23,8 +23,6 @@ export const SIZE_NUMERATORS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 
 export const SIZE_DENOMINATORS: readonly number[] = [1, 2, 4, 8, 16]
 
-const RANDOM_SIZES: readonly string[] = ['4/4', '3/4']
-
 export const RANDOM_TEMPO_MIN = 80
 export const RANDOM_TEMPO_MAX = 160
 
@@ -37,7 +35,7 @@ export function generateRandomSettings(): SessionSettings {
     mode: 'random',
     tempo: randomInt(RANDOM_TEMPO_MIN, RANDOM_TEMPO_MAX),
     tonic: TONIC_OPTIONS[randomInt(0, TONIC_OPTIONS.length - 1)],
-    size: RANDOM_SIZES[randomInt(0, RANDOM_SIZES.length - 1)],
+    size: '4/4',
   }
 }
 
