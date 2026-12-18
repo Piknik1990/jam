@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useSession } from './useSession'
 import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
 import { generatePlan } from '../engine/progression'
-import { barsPerSquare } from '../engine/session'
+import { barsPerSquare, beatsPerBar } from '../engine/session'
+import { metronome } from '../engine/metronome'
 
 export default function JamScreen() {
-  const { settings, currentBar, setSettings } = useSession()
+  const { settings, currentBar, setSettings, setCurrentBar } = useSession()
   const perSquare = barsPerSquare(settings.size)
   const plan = useMemo(
     () => generatePlan(settings.tonic, settings.size, settings.preset, settings.seed),
@@ -14,6 +15,24 @@ export default function JamScreen() {
   const current = plan.slice(0, perSquare)
   const next = plan.slice(perSquare)
   const flats = settings.useFlats
+
+  useEffect(() => {
+    const bpb = beatsPerBar(settings.size)
+    let rafId: number
+    const tick = () => {
+      const beat = metronome.getBeatIndex()
+      setCurrentBar(Math.floor(beat / bpb) % perSquare)
+      rafId = requestAnimationFrame(tick)
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [settings.size, perSquare, setCurrentBar])
+
+  const toggleSound = () => {
+    const next = !settings.clickEnabled
+    setSettings({ clickEnabled: next })
+    metronome.setClickEnabled(next)
+  }
 
   return (
     <main className="jam-screen">
@@ -24,15 +43,28 @@ export default function JamScreen() {
             {spellChord(parseTonic(settings.tonic), flats)}
           </span>
         </div>
-        <button
-          type="button"
-          className="accidental-toggle"
-          onClick={() => setSettings({ useFlats: !flats })}
-          aria-pressed={flats}
-          aria-label="Переключить запись диезов/бемолей"
-        >
-          {flats ? '♭ Бемоли' : '♯ Диезы'}
-        </button>
+        <div className="jam-controls">
+          <button
+            type="button"
+            className="accidental-toggle"
+            onClick={toggleSound}
+            aria-pressed={settings.clickEnabled}
+            aria-label={
+              settings.clickEnabled ? 'Выключить звук метронома' : 'Включить звук метронома'
+            }
+          >
+            <span aria-hidden="true">{settings.clickEnabled ? '🔊' : '🔇'}</span>
+          </button>
+          <button
+            type="button"
+            className="accidental-toggle"
+            onClick={() => setSettings({ useFlats: !flats })}
+            aria-pressed={flats}
+            aria-label="Переключить запись диезов/бемолей"
+          >
+            {flats ? '♭ Бемоли' : '♯ Диезы'}
+          </button>
+        </div>
       </div>
 
       <div className="jam-current">

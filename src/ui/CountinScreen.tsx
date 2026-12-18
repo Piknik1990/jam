@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useSession } from './useSession'
-import { barDurationMs, barsPerSquare } from '../engine/session'
+import { barDurationMs, barsPerSquare, beatDurationSec } from '../engine/session'
 import { parseTonic, spellChord } from '../engine/chords'
+import { metronome } from '../engine/metronome'
 
 export default function CountinScreen() {
-  const { settings, setPhase } = useSession()
+  const { settings, setPhase, setCurrentBar } = useSession()
   const [litBars, setLitBars] = useState(1)
 
   const perSquare = barsPerSquare(settings.size)
@@ -13,12 +14,24 @@ export default function CountinScreen() {
 
   useEffect(() => {
     if (litBars > totalBars) {
+      metronome.setClickEnabled(settings.clickEnabled)
+      metronome.start(beatDurationSec(settings.size, settings.tempo))
+      setCurrentBar(0)
       setPhase('playing')
       return
     }
     const timer = setTimeout(() => setLitBars((n) => n + 1), durationMs)
     return () => clearTimeout(timer)
-  }, [litBars, totalBars, durationMs, setPhase])
+  }, [
+    litBars,
+    totalBars,
+    durationMs,
+    setPhase,
+    setCurrentBar,
+    settings.clickEnabled,
+    settings.tempo,
+    settings.size,
+  ])
 
   const squares = [0, 1].map((s) =>
     Array.from({ length: perSquare }, (_, i) => s * perSquare + i),

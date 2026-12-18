@@ -1,4 +1,5 @@
 import { useSession } from './useSession'
+import { metronome } from '../engine/metronome'
 import {
   PRESETS,
   SIZE_DENOMINATORS,
@@ -22,6 +23,7 @@ export default function StartScreen() {
   const [numerator, denominator] = settings.size.split('/').map(Number)
 
   const handleStart = () => {
+    metronome.prime()
     if (settings.mode === 'random') {
       setSettings(generateRandomSettings())
     } else {

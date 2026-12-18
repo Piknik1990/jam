@@ -10,6 +10,7 @@ export interface SessionSettings {
   useFlats: boolean
   seed: number
   preset: Preset
+  clickEnabled: boolean
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -20,6 +21,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   useFlats: false,
   seed: 0,
   preset: 'normal',
+  clickEnabled: false,
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
@@ -73,6 +75,11 @@ export function barDurationMs(size: string, tempo: number): number {
   return (numerator * (60 / tempo) * (4 / denominator)) * 1000
 }
 
+export function beatDurationSec(size: string, tempo: number): number {
+  const denominator = Number(size.split('/')[1])
+  return (60 / tempo) * (4 / denominator)
+}
+
 export type Phase = 'setup' | 'countin' | 'playing' | 'paused'
 
 export interface Session {
@@ -109,6 +116,7 @@ export function createSession(
     },
     getCurrentBar: () => currentBar,
     setCurrentBar: (bar) => {
+      if (currentBar === bar) return
       currentBar = bar
       notify()
     },

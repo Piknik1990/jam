@@ -231,6 +231,12 @@ body {
   align-items: flex-start;
 }
 
+.jam-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
 .accidental-toggle {
   padding: 10px 20px;
   font-size: 20px;
