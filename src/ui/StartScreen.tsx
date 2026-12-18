@@ -126,8 +126,10 @@ export default function StartScreen() {
                   checked={settings.preset === p}
                   onChange={() => setSettings({ preset: p })}
                 />
-                <span className="preset-name">{PRESET_LABELS[p].name}</span>
-                <span className="preset-desc">— {PRESET_LABELS[p].description}</span>
+                <span className="preset-text">
+                  <span className="preset-name">{PRESET_LABELS[p].name}</span>
+                  <span className="preset-desc">{PRESET_LABELS[p].description}</span>
+                </span>
               </label>
             ))}
           </fieldset>
