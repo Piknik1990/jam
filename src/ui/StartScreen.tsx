@@ -10,11 +10,11 @@ import {
   type SessionSettings,
 } from '../engine/session'
 
-const PRESET_LABELS: Record<Preset, string> = {
-  rare: 'редко (раз в квадрат)',
-  normal: 'обычно (раз в такт)',
-  fast: 'быстро (несколько раз в такт)',
-  combo: 'комбо (вперемешку)',
+const PRESET_LABELS: Record<Preset, { name: string; description: string }> = {
+  rare: { name: 'Очень медленный', description: 'один аккорд на весь квадрат' },
+  normal: { name: 'Умеренный', description: 'один аккорд на такт' },
+  fast: { name: 'Быстрый', description: 'несколько смен в такте' },
+  combo: { name: 'Нерегулярный (случайный)', description: 'хаотично' },
 }
 
 export default function StartScreen() {
@@ -115,19 +115,22 @@ export default function StartScreen() {
               </select>
             </span>
           </div>
-          <label className="field">
-            <span>Частота смены</span>
-            <select
-              value={settings.preset}
-              onChange={(e) => setSettings({ preset: e.target.value as Preset })}
-            >
-              {PRESETS.map((p) => (
-                <option key={p} value={p}>
-                  {PRESET_LABELS[p]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <fieldset className="preset-select">
+            <legend>Гармонический ритм</legend>
+            {PRESETS.map((p) => (
+              <label key={p}>
+                <input
+                  type="radio"
+                  name="preset"
+                  value={p}
+                  checked={settings.preset === p}
+                  onChange={() => setSettings({ preset: p })}
+                />
+                <span className="preset-name">{PRESET_LABELS[p].name}</span>
+                <span className="preset-desc">— {PRESET_LABELS[p].description}</span>
+              </label>
+            ))}
+          </fieldset>
         </div>
       )}
 
