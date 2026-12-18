@@ -4,6 +4,8 @@ import {
   SIZE_NUMERATORS,
   TONIC_OPTIONS,
   generateRandomSettings,
+  randomSeed,
+  type SessionSettings,
 } from '../engine/session'
 
 export default function StartScreen() {
@@ -13,8 +15,12 @@ export default function StartScreen() {
   const handleStart = () => {
     if (settings.mode === 'random') {
       setSettings(generateRandomSettings())
-    } else if (!Number.isFinite(settings.tempo) || settings.tempo <= 0) {
-      setSettings({ tempo: 100 })
+    } else {
+      const patch: Partial<SessionSettings> = { seed: randomSeed() }
+      if (!Number.isFinite(settings.tempo) || settings.tempo <= 0) {
+        patch.tempo = 100
+      }
+      setSettings(patch)
     }
     setPhase('countin')
   }

@@ -1,11 +1,16 @@
+import { useMemo } from 'react'
 import { useSession } from './useSession'
-import { mergeSegments, parseTonic, samplePlan, spellChord } from '../engine/chords'
+import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
+import { generatePlan } from '../engine/progression'
 import { barsPerSquare } from '../engine/session'
 
 export default function JamScreen() {
   const { settings, currentBar, setSettings } = useSession()
   const perSquare = barsPerSquare(settings.size)
-  const plan = samplePlan(settings.tonic, settings.size)
+  const plan = useMemo(
+    () => generatePlan(settings.tonic, settings.size, 'normal', settings.seed),
+    [settings.tonic, settings.size, settings.seed],
+  )
   const current = plan.slice(0, perSquare)
   const next = plan.slice(perSquare)
   const flats = settings.useFlats

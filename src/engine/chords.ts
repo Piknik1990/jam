@@ -1,5 +1,3 @@
-import { beatsPerBar } from './session'
-
 export type Quality = 'major' | 'minor' | 'diminished'
 
 export interface Chord {
@@ -94,23 +92,4 @@ export function mergeSegments(bar: Bar): Segment[] {
     }
   }
   return segments
-}
-
-/** Пример плана для отображения: два аккорда на такт (смена посередине). Epic 3 заменит генератором. */
-export function samplePlan(tonic: string, size: string): Plan {
-  const t = parseTonic(tonic)
-  const d = diatonicChordsOf(t)
-  const pattern = t.quality === 'minor' ? [0, 3, 4, 2, 5] : [0, 3, 4, 5, 1]
-  const bpb = beatsPerBar(size)
-  const totalBars = bpb * 2
-  const bars: Bar[] = []
-  for (let b = 0; b < totalBars; b++) {
-    const firstBeats = Math.ceil(bpb / 2)
-    const chordA = d[pattern[(b * 2) % pattern.length]]
-    const chordB = d[pattern[(b * 2 + 1) % pattern.length]]
-    const bar: Chord[] = Array.from({ length: firstBeats }, () => chordA)
-    for (let beat = firstBeats; beat < bpb; beat++) bar.push(chordB)
-    bars.push(bar)
-  }
-  return bars
 }
