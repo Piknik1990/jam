@@ -1,12 +1,21 @@
 import { useSession } from './useSession'
 import {
+  PRESETS,
   SIZE_DENOMINATORS,
   SIZE_NUMERATORS,
   TONIC_OPTIONS,
   generateRandomSettings,
   randomSeed,
+  type Preset,
   type SessionSettings,
 } from '../engine/session'
+
+const PRESET_LABELS: Record<Preset, string> = {
+  rare: 'редко (раз в квадрат)',
+  normal: 'обычно (раз в такт)',
+  fast: 'быстро (несколько раз в такт)',
+  combo: 'комбо (вперемешку)',
+}
 
 export default function StartScreen() {
   const { settings, setSettings, setPhase } = useSession()
@@ -106,6 +115,19 @@ export default function StartScreen() {
               </select>
             </span>
           </div>
+          <label className="field">
+            <span>Частота смены</span>
+            <select
+              value={settings.preset}
+              onChange={(e) => setSettings({ preset: e.target.value as Preset })}
+            >
+              {PRESETS.map((p) => (
+                <option key={p} value={p}>
+                  {PRESET_LABELS[p]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       )}
 

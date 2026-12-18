@@ -1,5 +1,7 @@
 export type JamMode = 'random' | 'manual'
 
+export type Preset = 'rare' | 'normal' | 'fast' | 'combo'
+
 export interface SessionSettings {
   mode: JamMode
   tempo: number
@@ -7,6 +9,7 @@ export interface SessionSettings {
   size: string
   useFlats: boolean
   seed: number
+  preset: Preset
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -16,6 +19,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   size: '4/4',
   useFlats: false,
   seed: 0,
+  preset: 'normal',
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
@@ -38,7 +42,13 @@ export function randomSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff)
 }
 
-/** Генерирует случайные поля (темп/тоника/размер/seed) как частичный патч — setSettings сольёт их, не сбрасывая useFlats. */
+export const PRESETS: readonly Preset[] = ['rare', 'normal', 'fast', 'combo']
+
+export function randomPreset(): Preset {
+  return PRESETS[randomInt(0, PRESETS.length - 1)]
+}
+
+/** Генерирует случайные поля (темп/тоника/размер/seed/пресет) как частичный патч — setSettings сольёт их, не сбрасывая useFlats. */
 export function generateRandomSettings(): Partial<SessionSettings> {
   return {
     mode: 'random',
@@ -46,6 +56,7 @@ export function generateRandomSettings(): Partial<SessionSettings> {
     tonic: TONIC_OPTIONS[randomInt(0, TONIC_OPTIONS.length - 1)],
     size: '4/4',
     seed: randomSeed(),
+    preset: randomPreset(),
   }
 }
 

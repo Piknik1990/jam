@@ -1,7 +1,5 @@
-import { beatsPerBar } from './session'
+import { beatsPerBar, type Preset } from './session'
 import { diatonicChordsOf, parseTonic, type Bar, type Chord, type Plan } from './chords'
-
-export type Preset = 'rare' | 'normal' | 'fast'
 
 /** Детерминированный PRNG (mulberry32) — возвращает числа в [0, 1). */
 function createRng(seed: number): () => number {
@@ -16,11 +14,20 @@ function createRng(seed: number): () => number {
 }
 
 /** Сколько долей держится один аккорд при заданном пресете.
- *  rare = раз в квадрат (квадрат = bpb тактов × bpb долей = bpb²). */
-function beatsPerChord(preset: Preset, beatsPerBarCount: number): number {
-  if (preset === 'rare') return beatsPerBarCount * beatsPerBarCount
-  if (preset === 'fast') return Math.max(1, Math.floor(beatsPerBarCount / 2))
-  return beatsPerBarCount
+ *  rare = раз в квадрат (bpb²), normal = раз в такт (bpb),
+ *  fast = каждый удар (несколько раз в такт),
+ *  combo = случайный выбор из трёх вариантов на каждой смене. */
+function beatsPerChord(preset: Preset, bpb: number, rng: () => number): number {
+  const rare = bpb * bpb
+  const normal = bpb
+  const fast = 1
+  if (preset === 'rare') return rare
+  if (preset === 'fast') return fast
+  if (preset === 'combo') {
+    const options = [rare, normal, fast]
+    return options[Math.floor(rng() * options.length)]
+  }
+  return normal
 }
 
 /**
@@ -38,7 +45,6 @@ export function generatePlan(
   const rng = createRng(seed)
   const bpb = beatsPerBar(size)
   const totalBars = bpb * 2
-  const bpc = beatsPerChord(preset, bpb)
 
   const bars: Bar[] = []
   let chord: Chord = pool[0]
@@ -48,7 +54,7 @@ export function generatePlan(
     for (let beat = 0; beat < bpb; beat++) {
       if (beatsLeft <= 0) {
         chord = pool[Math.floor(rng() * pool.length)]
-        beatsLeft = bpc
+        beatsLeft = beatsPerChord(preset, bpb, rng)
       }
       bar.push(chord)
       beatsLeft -= 1
