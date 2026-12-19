@@ -231,6 +231,23 @@ body {
   align-items: flex-start;
 }
 
+.tonic-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.modulation-note {
+  display: flex;
+  align-items: center;
+  border: 3px solid var(--accent);
+  color: var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 12px 20px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
 .jam-controls {
   display: flex;
   gap: 12px;

@@ -20,6 +20,8 @@ export default function JamScreen() {
   const activeBar = globalBar - windowStartBar
   const tonicRef = useRef(settings.tonic)
   tonicRef.current = settings.tonic
+  const nextTonicRef = useRef(settings.nextTonic)
+  nextTonicRef.current = settings.nextTonic
   const plan = useMemo(
     () =>
       generateBars(
@@ -35,6 +37,14 @@ export default function JamScreen() {
   const current = plan.slice(0, perSquare)
   const next = plan.slice(perSquare)
   const flats = settings.useFlats
+  const period = modulationPeriodBars(settings.size, settings.tempo)
+  const nextModBar = (Math.floor(globalBar / period) + 1) * period
+  const showWarning =
+    settings.modulationEnabled &&
+    settings.nextTonic !== null &&
+    nextModBar - globalBar <= 4 * perSquare
+  const nextTonicName =
+    settings.nextTonic !== null ? spellChord(parseTonic(settings.nextTonic), flats) : null
 
   useEffect(() => {
     const bpb = beatsPerBar(settings.size)
@@ -45,14 +55,19 @@ export default function JamScreen() {
       const globalBar = Math.floor(beat / bpb)
       setGlobalBar(globalBar)
 
-      if (
-        settings.modulationEnabled &&
-        globalBar > 0 &&
-        globalBar % period === 0 &&
-        globalBar !== lastModulatedBar
-      ) {
-        lastModulatedBar = globalBar
-        setSettings({ tonic: randomTonic(tonicRef.current) })
+      if (settings.modulationEnabled) {
+        const crossedBar = Math.floor(globalBar / period) * period
+        if (crossedBar > lastModulatedBar) {
+          lastModulatedBar = crossedBar
+          const current = nextTonicRef.current ?? tonicRef.current
+          const next = randomTonic(current)
+          nextTonicRef.current = next
+          setSettings({ tonic: current, nextTonic: next })
+        } else if (nextTonicRef.current === null) {
+          const next = randomTonic(tonicRef.current)
+          nextTonicRef.current = next
+          setSettings({ nextTonic: next })
+        }
       }
 
       rafId = requestAnimationFrame(tick)
@@ -96,11 +111,18 @@ export default function JamScreen() {
   return (
     <main className="jam-screen">
       <div className="jam-topbar">
-        <div className="tonic-badge">
-          <span className="tonic-label">ТОНИКА</span>
-          <span className="tonic-value">
-            {spellChord(parseTonic(settings.tonic), flats)}
-          </span>
+        <div className="tonic-group">
+          <div className="tonic-badge">
+            <span className="tonic-label">ТОНИКА</span>
+            <span className="tonic-value">
+              {spellChord(parseTonic(settings.tonic), flats)}
+            </span>
+          </div>
+          {showWarning && nextTonicName !== null && (
+            <div className="modulation-note" role="status" aria-live="polite">
+              <span aria-hidden="true">→</span> Новая тоника {nextTonicName}
+            </div>
+          )}
         </div>
         <div className="jam-controls">
           <button

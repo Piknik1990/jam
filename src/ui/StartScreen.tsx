@@ -25,9 +25,9 @@ export default function StartScreen() {
   const handleStart = () => {
     metronome.prime()
     if (settings.mode === 'random') {
-      setSettings(generateRandomSettings())
+      setSettings({ ...generateRandomSettings(), nextTonic: null })
     } else {
-      const patch: Partial<SessionSettings> = { seed: randomSeed() }
+      const patch: Partial<SessionSettings> = { seed: randomSeed(), nextTonic: null }
       if (!Number.isFinite(settings.tempo) || settings.tempo <= 0) {
         patch.tempo = 100
       }

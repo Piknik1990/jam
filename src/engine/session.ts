@@ -12,6 +12,7 @@ export interface SessionSettings {
   preset: Preset
   clickEnabled: boolean
   modulationEnabled: boolean
+  nextTonic: string | null
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -24,6 +25,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   preset: 'normal',
   clickEnabled: false,
   modulationEnabled: false,
+  nextTonic: null,
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
