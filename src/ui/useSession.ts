@@ -6,10 +6,10 @@ const session = createSession()
 export function useSession(): {
   settings: SessionSettings
   phase: Phase
-  currentBar: number
+  globalBar: number
   setSettings: (patch: Partial<SessionSettings>) => void
   setPhase: (phase: Phase) => void
-  setCurrentBar: (bar: number) => void
+  setGlobalBar: (bar: number) => void
 } {
   const settings = useSyncExternalStore(
     session.subscribe,
@@ -21,17 +21,17 @@ export function useSession(): {
     session.getPhase,
     session.getPhase,
   )
-  const currentBar = useSyncExternalStore(
+  const globalBar = useSyncExternalStore(
     session.subscribe,
-    session.getCurrentBar,
-    session.getCurrentBar,
+    session.getGlobalBar,
+    session.getGlobalBar,
   )
   return {
     settings,
     phase,
-    currentBar,
+    globalBar,
     setSettings: session.setSettings,
     setPhase: session.setPhase,
-    setCurrentBar: session.setCurrentBar,
+    setGlobalBar: session.setGlobalBar,
   }
 }

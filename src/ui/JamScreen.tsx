@@ -1,16 +1,26 @@
 import { useEffect, useMemo } from 'react'
 import { useSession } from './useSession'
 import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
-import { generatePlan } from '../engine/progression'
+import { generateBars } from '../engine/progression'
 import { barsPerSquare, beatsPerBar } from '../engine/session'
 import { metronome } from '../engine/metronome'
 
 export default function JamScreen() {
-  const { settings, currentBar, setSettings, setCurrentBar } = useSession()
+  const { settings, globalBar, setSettings, setGlobalBar } = useSession()
   const perSquare = barsPerSquare(settings.size)
+  const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
+  const activeBar = globalBar - windowStartBar
   const plan = useMemo(
-    () => generatePlan(settings.tonic, settings.size, settings.preset, settings.seed),
-    [settings.tonic, settings.size, settings.preset, settings.seed],
+    () =>
+      generateBars(
+        settings.tonic,
+        settings.size,
+        settings.preset,
+        settings.seed,
+        windowStartBar,
+        2 * perSquare,
+      ),
+    [settings.tonic, settings.size, settings.preset, settings.seed, windowStartBar],
   )
   const current = plan.slice(0, perSquare)
   const next = plan.slice(perSquare)
@@ -21,12 +31,12 @@ export default function JamScreen() {
     let rafId: number
     const tick = () => {
       const beat = metronome.getBeatIndex()
-      setCurrentBar(Math.floor(beat / bpb) % perSquare)
+      setGlobalBar(Math.floor(beat / bpb))
       rafId = requestAnimationFrame(tick)
     }
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [settings.size, perSquare, setCurrentBar])
+  }, [settings.size, setGlobalBar])
 
   const toggleSound = () => {
     const next = !settings.clickEnabled
@@ -71,13 +81,13 @@ export default function JamScreen() {
         <div className="jam-square" role="list" aria-label="Текущий квадрат">
           {current.map((bar, i) => {
             const cls =
-              i < currentBar ? 'jam-bar past' : i === currentBar ? 'jam-bar active' : 'jam-bar'
+              i < activeBar ? 'jam-bar past' : i === activeBar ? 'jam-bar active' : 'jam-bar'
             return (
               <div
                 key={i}
                 className={cls}
                 role="listitem"
-                aria-current={i === currentBar ? 'true' : undefined}
+                aria-current={i === activeBar ? 'true' : undefined}
               >
                 {mergeSegments(bar).map((seg, j) => (
                   <div

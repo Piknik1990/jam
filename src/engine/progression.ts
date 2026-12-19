@@ -30,35 +30,46 @@ function beatsPerChord(preset: Preset, bpb: number, rng: () => number): number {
   return normal
 }
 
+/** Шаг блуждания: возвращает аккорд текущей доли, продвигая внутреннее состояние. */
+function createWalk(pool: Chord[], preset: Preset, bpb: number, rng: () => number): () => Chord {
+  let chord: Chord = pool[0]
+  let beatsLeft = 0
+  return () => {
+    if (beatsLeft <= 0) {
+      chord = pool[Math.floor(rng() * pool.length)]
+      beatsLeft = beatsPerChord(preset, bpb, rng)
+    }
+    beatsLeft -= 1
+    return chord
+  }
+}
+
 /**
- * Чистый генератор плана: случайное равномерное блуждание по диатоническим
- * трезвучиям тональности (без уменьшённых), повтор текущего аккорда допустим.
+ * Чистый генератор окна прогрессии: `count` тактов, начиная с `startBar` (глобальный индекс).
+ * Случайное равномерное блуждание по диатонике без уменьшённых; повтор допустим.
+ * Один и тот же (seed, startBar) всегда даёт один и тот же отрезок — бесконечная прогрессия
+ * генерируется «на лету» без зацикливания.
  */
-export function generatePlan(
+export function generateBars(
   tonic: string,
   size: string,
   preset: Preset,
   seed: number,
+  startBar: number,
+  count: number,
 ): Plan {
   const t = parseTonic(tonic)
   const pool = diatonicChordsOf(t).filter((c) => c.quality !== 'diminished')
   const rng = createRng(seed)
   const bpb = beatsPerBar(size)
-  const totalBars = bpb * 2
+  const nextBeat = createWalk(pool, preset, bpb, rng)
+
+  for (let i = 0; i < startBar * bpb; i++) nextBeat()
 
   const bars: Bar[] = []
-  let chord: Chord = pool[0]
-  let beatsLeft = 0
-  for (let b = 0; b < totalBars; b++) {
+  for (let b = 0; b < count; b++) {
     const bar: Chord[] = []
-    for (let beat = 0; beat < bpb; beat++) {
-      if (beatsLeft <= 0) {
-        chord = pool[Math.floor(rng() * pool.length)]
-        beatsLeft = beatsPerChord(preset, bpb, rng)
-      }
-      bar.push(chord)
-      beatsLeft -= 1
-    }
+    for (let beat = 0; beat < bpb; beat++) bar.push(nextBeat())
     bars.push(bar)
   }
   return bars

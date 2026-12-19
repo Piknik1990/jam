@@ -87,8 +87,8 @@ export interface Session {
   setSettings: (patch: Partial<SessionSettings>) => void
   getPhase: () => Phase
   setPhase: (phase: Phase) => void
-  getCurrentBar: () => number
-  setCurrentBar: (bar: number) => void
+  getGlobalBar: () => number
+  setGlobalBar: (bar: number) => void
   subscribe: (listener: () => void) => () => void
 }
 
@@ -97,7 +97,7 @@ export function createSession(
 ): Session {
   let settings: SessionSettings = { ...initial }
   let phase: Phase = 'setup'
-  let currentBar = 0
+  let globalBar = 0
   const listeners = new Set<() => void>()
   const notify = () => {
     for (const listener of listeners) listener()
@@ -114,10 +114,10 @@ export function createSession(
       phase = next
       notify()
     },
-    getCurrentBar: () => currentBar,
-    setCurrentBar: (bar) => {
-      if (currentBar === bar) return
-      currentBar = bar
+    getGlobalBar: () => globalBar,
+    setGlobalBar: (bar) => {
+      if (globalBar === bar) return
+      globalBar = bar
       notify()
     },
     subscribe: (listener) => {

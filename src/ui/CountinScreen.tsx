@@ -5,7 +5,7 @@ import { parseTonic, spellChord } from '../engine/chords'
 import { metronome } from '../engine/metronome'
 
 export default function CountinScreen() {
-  const { settings, setPhase, setCurrentBar } = useSession()
+  const { settings, setPhase, setGlobalBar } = useSession()
   const [litBars, setLitBars] = useState(1)
 
   const perSquare = barsPerSquare(settings.size)
@@ -16,7 +16,7 @@ export default function CountinScreen() {
     if (litBars > totalBars) {
       metronome.setClickEnabled(settings.clickEnabled)
       metronome.start(beatDurationSec(settings.size, settings.tempo))
-      setCurrentBar(0)
+      setGlobalBar(0)
       setPhase('playing')
       return
     }
@@ -27,7 +27,7 @@ export default function CountinScreen() {
     totalBars,
     durationMs,
     setPhase,
-    setCurrentBar,
+    setGlobalBar,
     settings.clickEnabled,
     settings.tempo,
     settings.size,
