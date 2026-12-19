@@ -6,7 +6,7 @@ import { barsPerSquare, beatsPerBar } from '../engine/session'
 import { metronome } from '../engine/metronome'
 
 export default function JamScreen() {
-  const { settings, globalBar, setSettings, setGlobalBar } = useSession()
+  const { settings, phase, globalBar, setSettings, setGlobalBar, setPhase } = useSession()
   const perSquare = barsPerSquare(settings.size)
   const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
   const activeBar = globalBar - windowStartBar
@@ -44,6 +44,32 @@ export default function JamScreen() {
     metronome.setClickEnabled(next)
   }
 
+  const togglePause = () => {
+    if (phase === 'playing') {
+      metronome.pause()
+      setPhase('paused')
+    } else if (phase === 'paused') {
+      setPhase('countin')
+    }
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return
+      const target = e.target as HTMLElement | null
+      if (target && target.closest('button, input, select, textarea, a')) return
+      e.preventDefault()
+      if (phase === 'playing') {
+        metronome.pause()
+        setPhase('paused')
+      } else if (phase === 'paused') {
+        setPhase('countin')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [phase, setPhase])
+
   return (
     <main className="jam-screen">
       <div className="jam-topbar">
@@ -54,6 +80,15 @@ export default function JamScreen() {
           </span>
         </div>
         <div className="jam-controls">
+          <button
+            type="button"
+            className="pause-toggle"
+            onClick={togglePause}
+            aria-pressed={phase === 'paused'}
+            aria-label={phase === 'playing' ? 'Пауза' : 'Продолжить'}
+          >
+            {phase === 'playing' ? '⏸ Пауза' : '▶ Продолжить'}
+          </button>
           <button
             type="button"
             className="accidental-toggle"

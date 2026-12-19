@@ -10,12 +10,15 @@ const CLICK_DURATION_SEC = 0.05
 
 export class Metronome {
   private ctx: AudioContext | null = null
+  private masterGain: GainNode | null = null
   private startTime = 0
   private beatDuration = 0.5
   private clickEnabled = false
   private schedulerId: number | null = null
   private nextBeat = 0
   private started = false
+  private startBeat = 0
+  private pausedBeat = 0
 
   /** Создать/разбудить AudioContext во время жеста пользователя (автоплей-политика). */
   prime(): void {
@@ -29,14 +32,26 @@ export class Metronome {
     const ctx = this.ensureContext()
     this.beatDuration = beatDuration
     this.startTime = ctx.currentTime
-    this.nextBeat = 0
+    this.startBeat = this.pausedBeat
+    this.nextBeat = this.startBeat
+    if (this.masterGain) this.masterGain.gain.setValueAtTime(1, ctx.currentTime)
     this.started = true
     this.schedulerId = setInterval(() => this.schedule(), SCHEDULE_INTERVAL_MS)
   }
 
+  /** Мгновенно глушит клик и фиксирует позицию для возобновления со следующей доли. */
+  pause(): void {
+    if (this.started && this.ctx && this.masterGain) {
+      this.pausedBeat = this.getBeatIndex() + 1
+      this.masterGain.gain.setValueAtTime(0, this.ctx.currentTime)
+    }
+    this.stop()
+  }
+
   getBeatIndex(): number {
-    if (!this.started || !this.ctx) return 0
-    return Math.floor((this.ctx.currentTime - this.startTime) / this.beatDuration)
+    if (!this.ctx) return 0
+    if (!this.started) return this.pausedBeat
+    return this.startBeat + Math.floor((this.ctx.currentTime - this.startTime) / this.beatDuration)
   }
 
   setClickEnabled(enabled: boolean): void {
@@ -52,7 +67,11 @@ export class Metronome {
   }
 
   private ensureContext(): AudioContext {
-    if (!this.ctx) this.ctx = new AudioContext()
+    if (!this.ctx) {
+      this.ctx = new AudioContext()
+      this.masterGain = this.ctx.createGain()
+      this.masterGain.connect(this.ctx.destination)
+    }
     if (this.ctx.state === 'suspended') void this.ctx.resume()
     return this.ctx
   }
@@ -60,8 +79,11 @@ export class Metronome {
   private schedule(): void {
     const ctx = this.ctx
     if (!ctx) return
-    while (this.startTime + this.nextBeat * this.beatDuration < ctx.currentTime + LOOKAHEAD_SEC) {
-      const time = this.startTime + this.nextBeat * this.beatDuration
+    while (
+      this.startTime + (this.nextBeat - this.startBeat) * this.beatDuration <
+      ctx.currentTime + LOOKAHEAD_SEC
+    ) {
+      const time = this.startTime + (this.nextBeat - this.startBeat) * this.beatDuration
       if (this.clickEnabled) this.playClick(time)
       this.nextBeat++
     }
@@ -77,7 +99,7 @@ export class Metronome {
     gain.gain.setValueAtTime(0.5, time)
     gain.gain.exponentialRampToValueAtTime(0.001, time + CLICK_DECAY_SEC)
     osc.connect(gain)
-    gain.connect(ctx.destination)
+    gain.connect(this.masterGain ?? ctx.destination)
     osc.start(time)
     osc.stop(time + CLICK_DURATION_SEC)
   }
