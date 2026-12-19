@@ -120,7 +120,8 @@ export default function JamScreen() {
           </div>
           {showWarning && nextTonicName !== null && (
             <div className="modulation-note" role="status" aria-live="polite">
-              <span aria-hidden="true">→</span> Новая тоника {nextTonicName}
+              <span className="modulation-label">НОВАЯ ТОНИКА</span>
+              <span className="modulation-value">{nextTonicName}</span>
             </div>
           )}
         </div>
