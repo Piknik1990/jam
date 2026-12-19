@@ -1,15 +1,25 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useSession } from './useSession'
 import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
 import { generateBars } from '../engine/progression'
-import { barsPerSquare, beatsPerBar } from '../engine/session'
+import {
+  barsPerSquare,
+  beatsPerBar,
+  modulationPeriodBars,
+  randomTonic,
+} from '../engine/session'
 import { metronome } from '../engine/metronome'
+
+/** Глобальный счётчик последней модуляции — переживает перемонтирование JamScreen (пауза→подготовка→игра). */
+let lastModulatedBar = 0
 
 export default function JamScreen() {
   const { settings, phase, globalBar, setSettings, setGlobalBar, setPhase } = useSession()
   const perSquare = barsPerSquare(settings.size)
   const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
   const activeBar = globalBar - windowStartBar
+  const tonicRef = useRef(settings.tonic)
+  tonicRef.current = settings.tonic
   const plan = useMemo(
     () =>
       generateBars(
@@ -28,15 +38,28 @@ export default function JamScreen() {
 
   useEffect(() => {
     const bpb = beatsPerBar(settings.size)
+    const period = modulationPeriodBars(settings.size, settings.tempo)
     let rafId: number
     const tick = () => {
       const beat = metronome.getBeatIndex()
-      setGlobalBar(Math.floor(beat / bpb))
+      const globalBar = Math.floor(beat / bpb)
+      setGlobalBar(globalBar)
+
+      if (
+        settings.modulationEnabled &&
+        globalBar > 0 &&
+        globalBar % period === 0 &&
+        globalBar !== lastModulatedBar
+      ) {
+        lastModulatedBar = globalBar
+        setSettings({ tonic: randomTonic(tonicRef.current) })
+      }
+
       rafId = requestAnimationFrame(tick)
     }
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [settings.size, setGlobalBar])
+  }, [settings.size, settings.tempo, settings.modulationEnabled, setGlobalBar, setSettings])
 
   const toggleSound = () => {
     const next = !settings.clickEnabled

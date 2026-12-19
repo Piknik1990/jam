@@ -11,6 +11,7 @@ export interface SessionSettings {
   seed: number
   preset: Preset
   clickEnabled: boolean
+  modulationEnabled: boolean
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -22,6 +23,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   seed: 0,
   preset: 'normal',
   clickEnabled: false,
+  modulationEnabled: false,
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
@@ -50,12 +52,20 @@ export function randomPreset(): Preset {
   return PRESETS[randomInt(0, PRESETS.length - 1)]
 }
 
+export function randomTonic(exclude?: string): string {
+  let tonic = TONIC_OPTIONS[randomInt(0, TONIC_OPTIONS.length - 1)]
+  while (exclude !== undefined && tonic === exclude) {
+    tonic = TONIC_OPTIONS[randomInt(0, TONIC_OPTIONS.length - 1)]
+  }
+  return tonic
+}
+
 /** Генерирует случайные поля (темп/тоника/размер/seed/пресет) как частичный патч — setSettings сольёт их, не сбрасывая useFlats. */
 export function generateRandomSettings(): Partial<SessionSettings> {
   return {
     mode: 'random',
     tempo: randomInt(RANDOM_TEMPO_MIN, RANDOM_TEMPO_MAX),
-    tonic: TONIC_OPTIONS[randomInt(0, TONIC_OPTIONS.length - 1)],
+    tonic: randomTonic(),
     size: '4/4',
     seed: randomSeed(),
     preset: randomPreset(),
@@ -78,6 +88,14 @@ export function barDurationMs(size: string, tempo: number): number {
 export function beatDurationSec(size: string, tempo: number): number {
   const denominator = Number(size.split('/')[1])
   return (60 / tempo) * (4 / denominator)
+}
+
+/** Период модуляции в тактах: ~5 минут, округлённые до ближайшей границы квадрата. */
+export function modulationPeriodBars(size: string, tempo: number): number {
+  const perSquare = barsPerSquare(size)
+  const barDurationSec = barDurationMs(size, tempo) / 1000
+  const squares = Math.max(1, Math.round(300 / barDurationSec / perSquare))
+  return squares * perSquare
 }
 
 export type Phase = 'setup' | 'countin' | 'playing' | 'paused'

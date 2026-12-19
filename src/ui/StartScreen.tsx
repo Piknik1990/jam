@@ -138,6 +138,15 @@ export default function StartScreen() {
         </div>
       )}
 
+      <label className="modulation-toggle">
+        <input
+          type="checkbox"
+          checked={settings.modulationEnabled}
+          onChange={(e) => setSettings({ modulationEnabled: e.target.checked })}
+        />
+        Модуляция (смена тоники ~каждые 5 минут)
+      </label>
+
       <button type="button" className="btn-primary" onClick={handleStart}>
         Старт
       </button>
