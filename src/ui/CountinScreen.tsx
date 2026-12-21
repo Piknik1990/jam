@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSession } from './useSession'
 import { barDurationMs, barsPerSquare, beatDurationSec } from '../engine/session'
 import { parseTonic, spellChord } from '../engine/chords'
+import { translate } from '../engine/i18n'
 import { metronome } from '../engine/metronome'
 
 export default function CountinScreen() {
@@ -41,7 +42,7 @@ export default function CountinScreen() {
       <div
         className="countin-squares"
         role="progressbar"
-        aria-label="Подготовка"
+        aria-label={translate('countin', settings.language)}
         aria-valuemin={1}
         aria-valuemax={totalBars}
         aria-valuenow={Math.min(litBars, totalBars)}

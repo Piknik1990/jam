@@ -1,4 +1,5 @@
 import { loadSettings, saveSettings } from './persistence'
+import { detectLanguage, LANGUAGES, type Language } from './i18n'
 
 export type JamMode = 'random' | 'manual'
 
@@ -15,6 +16,7 @@ export interface SessionSettings {
   clickEnabled: boolean
   modulationEnabled: boolean
   nextTonic: string | null
+  language: Language
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -28,6 +30,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   clickEnabled: false,
   modulationEnabled: false,
   nextTonic: null,
+  language: detectLanguage(),
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
@@ -166,6 +169,7 @@ function toPersisted(s: SessionSettings): Record<string, unknown> {
     useFlats: s.useFlats,
     clickEnabled: s.clickEnabled,
     modulationEnabled: s.modulationEnabled,
+    language: s.language,
   }
 }
 
@@ -193,5 +197,8 @@ function sanitizeSettings(s: SessionSettings): SessionSettings {
       typeof s.nextTonic === 'string' && TONIC_OPTIONS.includes(s.nextTonic)
         ? s.nextTonic
         : null,
+    language: (LANGUAGES as readonly string[]).includes(s.language)
+      ? (s.language as Language)
+      : defaultSettings.language,
   }
 }

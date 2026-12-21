@@ -9,12 +9,14 @@ import {
   randomTonic,
 } from '../engine/session'
 import { metronome } from '../engine/metronome'
+import { translate } from '../engine/i18n'
 
 /** Глобальный счётчик последней модуляции — переживает перемонтирование JamScreen (пауза→подготовка→игра). */
 let lastModulatedBar = 0
 
 export default function JamScreen() {
   const { settings, phase, globalBar, setSettings, setGlobalBar, setPhase } = useSession()
+  const t = (key: string) => translate(key, settings.language)
   const perSquare = barsPerSquare(settings.size)
   const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
   const activeBar = globalBar - windowStartBar
@@ -113,14 +115,14 @@ export default function JamScreen() {
       <div className="jam-topbar">
         <div className="tonic-group">
           <div className="tonic-badge">
-            <span className="tonic-label">ТОНИКА</span>
+            <span className="tonic-label">{t('tonic.badge')}</span>
             <span className="tonic-value">
               {spellChord(parseTonic(settings.tonic), flats)}
             </span>
           </div>
           {showWarning && nextTonicName !== null && (
             <div className="modulation-note" role="status" aria-live="polite">
-              <span className="modulation-label">НОВАЯ ТОНИКА</span>
+              <span className="modulation-label">{t('new.tonic')}</span>
               <span className="modulation-value">{nextTonicName}</span>
             </div>
           )}
@@ -131,18 +133,16 @@ export default function JamScreen() {
             className="pause-toggle"
             onClick={togglePause}
             aria-pressed={phase === 'paused'}
-            aria-label={phase === 'playing' ? 'Пауза' : 'Продолжить'}
+            aria-label={phase === 'playing' ? t('pause') : t('resume')}
           >
-            {phase === 'playing' ? '⏸ Пауза' : '▶ Продолжить'}
+            {phase === 'playing' ? `⏸ ${t('pause')}` : `▶ ${t('resume')}`}
           </button>
           <button
             type="button"
             className="accidental-toggle"
             onClick={toggleSound}
             aria-pressed={settings.clickEnabled}
-            aria-label={
-              settings.clickEnabled ? 'Выключить звук метронома' : 'Включить звук метронома'
-            }
+            aria-label={settings.clickEnabled ? t('sound.on') : t('sound.off')}
           >
             <span aria-hidden="true">{settings.clickEnabled ? '🔊' : '🔇'}</span>
           </button>
@@ -151,15 +151,15 @@ export default function JamScreen() {
             className="accidental-toggle"
             onClick={() => setSettings({ useFlats: !flats })}
             aria-pressed={flats}
-            aria-label="Переключить запись диезов/бемолей"
+            aria-label={t('flats.toggle')}
           >
-            {flats ? '♭ Бемоли' : '♯ Диезы'}
+            {flats ? t('flats.flats') : t('flats.sharps')}
           </button>
         </div>
       </div>
 
       <div className="jam-current">
-        <div className="jam-square" role="list" aria-label="Текущий квадрат">
+        <div className="jam-square" role="list" aria-label={t('current.square')}>
           {current.map((bar, i) => {
             const cls =
               i < activeBar ? 'jam-bar past' : i === activeBar ? 'jam-bar active' : 'jam-bar'
@@ -175,7 +175,7 @@ export default function JamScreen() {
                     key={j}
                     className="bar-segment"
                     style={{ flex: seg.beats }}
-                    aria-label={`${spellChord(seg.chord, flats)}, ${seg.beats} доли`}
+                    aria-label={`${spellChord(seg.chord, flats)}, ${seg.beats} ${t('beats')}`}
                   >
                     <span className="seg-chord">{spellChord(seg.chord, flats)}</span>
                     <span className="seg-beats" aria-hidden="true">
@@ -191,8 +191,8 @@ export default function JamScreen() {
         </div>
       </div>
 
-      <div className="jam-next" aria-label="Следующий квадрат">
-        <span className="next-label">СЛЕДУЮЩИЙ КВАДРАТ</span>
+      <div className="jam-next" aria-label={t('next.square')}>
+        <span className="next-label">{t('next.square')}</span>
         <div className="jam-square-next" role="list">
           {next.map((bar, i) => (
             <div key={i} className="jam-bar-next" role="listitem">

@@ -1,5 +1,6 @@
 import { useSession } from './useSession'
 import { metronome } from '../engine/metronome'
+import { LANGUAGES, translate, type Language } from '../engine/i18n'
 import {
   PRESETS,
   SIZE_DENOMINATORS,
@@ -7,20 +8,21 @@ import {
   TONIC_OPTIONS,
   generateRandomSettings,
   randomSeed,
-  type Preset,
   type SessionSettings,
 } from '../engine/session'
 
-const PRESET_LABELS: Record<Preset, { name: string; description: string }> = {
-  rare: { name: 'Очень медленный', description: 'один аккорд на весь квадрат' },
-  normal: { name: 'Умеренный', description: 'один аккорд на такт' },
-  fast: { name: 'Быстрый', description: 'несколько смен в такте' },
-  combo: { name: 'Нерегулярный (случайный)', description: 'хаотично' },
+const LANGUAGE_NAMES: Record<Language, string> = {
+  en: 'English',
+  ru: 'Русский',
+  es: 'Español',
+  de: 'Deutsch',
+  zh: '中文',
 }
 
 export default function StartScreen() {
   const { settings, setSettings, setPhase } = useSession()
   const [numerator, denominator] = settings.size.split('/').map(Number)
+  const t = (key: string) => translate(key, settings.language)
 
   const handleStart = () => {
     metronome.prime()
@@ -41,7 +43,7 @@ export default function StartScreen() {
       <h1 className="title">Jam</h1>
 
       <fieldset className="mode-select">
-        <legend>Режим</legend>
+        <legend>{t('mode')}</legend>
         <label>
           <input
             type="radio"
@@ -50,7 +52,7 @@ export default function StartScreen() {
             checked={settings.mode === 'random'}
             onChange={() => setSettings({ mode: 'random' })}
           />
-          Рендом
+          {t('mode.random')}
         </label>
         <label>
           <input
@@ -60,14 +62,14 @@ export default function StartScreen() {
             checked={settings.mode === 'manual'}
             onChange={() => setSettings({ mode: 'manual' })}
           />
-          Настройка
+          {t('mode.manual')}
         </label>
       </fieldset>
 
       {settings.mode === 'manual' && (
         <div className="settings">
           <label className="field">
-            <span>Темп (BPM)</span>
+            <span>{t('tempo')}</span>
             <input
               type="number"
               min={20}
@@ -77,23 +79,23 @@ export default function StartScreen() {
             />
           </label>
           <label className="field">
-            <span>Тоника</span>
+            <span>{t('tonic')}</span>
             <select
               value={settings.tonic}
               onChange={(e) => setSettings({ tonic: e.target.value })}
             >
-              {TONIC_OPTIONS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {TONIC_OPTIONS.map((tonic) => (
+                <option key={tonic} value={tonic}>
+                  {tonic}
                 </option>
               ))}
             </select>
           </label>
           <div className="field">
-            <span>Размер</span>
+            <span>{t('size')}</span>
             <span className="size-inputs">
               <select
-                aria-label="Числитель размера"
+                aria-label={t('size.numerator')}
                 value={numerator}
                 onChange={(e) => setSettings({ size: `${e.target.value}/${denominator}` })}
               >
@@ -105,7 +107,7 @@ export default function StartScreen() {
               </select>
               <span className="size-sep">/</span>
               <select
-                aria-label="Знаменатель размера"
+                aria-label={t('size.denominator')}
                 value={denominator}
                 onChange={(e) => setSettings({ size: `${numerator}/${e.target.value}` })}
               >
@@ -118,7 +120,7 @@ export default function StartScreen() {
             </span>
           </div>
           <fieldset className="preset-select">
-            <legend>Гармонический ритм</legend>
+            <legend>{t('rhythm')}</legend>
             {PRESETS.map((p) => (
               <label key={p}>
                 <input
@@ -129,8 +131,12 @@ export default function StartScreen() {
                   onChange={() => setSettings({ preset: p })}
                 />
                 <span className="preset-text">
-                  <span className="preset-name">{PRESET_LABELS[p].name}</span>
-                  <span className="preset-desc">{PRESET_LABELS[p].description}</span>
+                  <span className="preset-name">
+                    {translate(`preset.${p}.name`, settings.language)}
+                  </span>
+                  <span className="preset-desc">
+                    {translate(`preset.${p}.desc`, settings.language)}
+                  </span>
                 </span>
               </label>
             ))}
@@ -144,11 +150,25 @@ export default function StartScreen() {
           checked={settings.modulationEnabled}
           onChange={(e) => setSettings({ modulationEnabled: e.target.checked })}
         />
-        Модуляция (смена тоники ~каждые 5 минут)
+        {t('modulation')}
+      </label>
+
+      <label className="field">
+        <span>{t('language')}</span>
+        <select
+          value={settings.language}
+          onChange={(e) => setSettings({ language: e.target.value as Language })}
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {LANGUAGE_NAMES[l]}
+            </option>
+          ))}
+        </select>
       </label>
 
       <button type="button" className="btn-primary" onClick={handleStart}>
-        Старт
+        {t('start')}
       </button>
     </main>
   )
