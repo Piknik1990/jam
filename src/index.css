@@ -179,11 +179,11 @@ body {
 }
 
 .btn-primary:hover {
-  background: #ffd274;
+  background: var(--accent-hover);
 }
 
 .btn-primary:active {
-  background: #f0b23a;
+  background: var(--accent-active);
 }
 
 .preview {

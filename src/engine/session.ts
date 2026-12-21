@@ -3,6 +3,8 @@ import { detectLanguage, LANGUAGES, type Language } from './i18n'
 
 export type JamMode = 'random' | 'manual'
 
+export type Theme = 'dark' | 'light' | 'auto'
+
 export type Preset = 'rare' | 'normal' | 'fast' | 'combo'
 
 export interface SessionSettings {
@@ -17,6 +19,7 @@ export interface SessionSettings {
   modulationEnabled: boolean
   nextTonic: string | null
   language: Language
+  theme: Theme
 }
 
 export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
@@ -31,6 +34,7 @@ export const defaultSettings: Readonly<SessionSettings> = Object.freeze({
   modulationEnabled: false,
   nextTonic: null,
   language: detectLanguage(),
+  theme: 'auto',
 })
 
 export const TONIC_OPTIONS: readonly string[] = [
@@ -170,6 +174,7 @@ function toPersisted(s: SessionSettings): Record<string, unknown> {
     clickEnabled: s.clickEnabled,
     modulationEnabled: s.modulationEnabled,
     language: s.language,
+    theme: s.theme,
   }
 }
 
@@ -200,5 +205,6 @@ function sanitizeSettings(s: SessionSettings): SessionSettings {
     language: (LANGUAGES as readonly string[]).includes(s.language)
       ? (s.language as Language)
       : defaultSettings.language,
+    theme: s.theme === 'dark' || s.theme === 'light' ? s.theme : 'auto',
   }
 }

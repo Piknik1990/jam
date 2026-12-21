@@ -9,6 +9,7 @@ import {
   generateRandomSettings,
   randomSeed,
   type SessionSettings,
+  type Theme,
 } from '../engine/session'
 
 const LANGUAGE_NAMES: Record<Language, string> = {
@@ -164,6 +165,18 @@ export default function StartScreen() {
               {LANGUAGE_NAMES[l]}
             </option>
           ))}
+        </select>
+      </label>
+
+      <label className="field">
+        <span>{t('theme')}</span>
+        <select
+          value={settings.theme}
+          onChange={(e) => setSettings({ theme: e.target.value as Theme })}
+        >
+          <option value="dark">{t('theme.dark')}</option>
+          <option value="light">{t('theme.light')}</option>
+          <option value="auto">{t('theme.auto')}</option>
         </select>
       </label>
 

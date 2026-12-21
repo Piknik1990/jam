@@ -1,4 +1,4 @@
-/* Токены DESIGN.md — тёмная тема по умолчанию (светлая добавится позже). */
+/* Токены DESIGN.md — тёмная тема по умолчанию. */
 :root {
   color-scheme: dark;
   --background: #0b0e14;
@@ -9,6 +9,8 @@
   --accent: #ffc247;
   --accent-foreground: #111827;
   --accent-glow: rgba(255, 194, 71, 0.25);
+  --accent-hover: #ffd274;
+  --accent-active: #f0b23a;
   --bar-sep: rgba(255, 255, 255, 0.25);
   --accent-next: #4cc2ff;
   --accent-warn: #ffb020;
@@ -17,4 +19,24 @@
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
+}
+
+/* Светлая тема. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --border: #d7dce3;
+  --text-primary: #111827;
+  --text-secondary: #5b6472;
+  --accent: #b45309;
+  --accent-foreground: #ffffff;
+  --accent-glow: rgba(180, 83, 9, 0.15);
+  --accent-hover: #92400e;
+  --accent-active: #78350f;
+  --bar-sep: rgba(0, 0, 0, 0.18);
+  --accent-next: #0369a1;
+  --accent-warn: #b45309;
+  --tonic: #15803d;
+  --border-input: #9ca3af;
 }
