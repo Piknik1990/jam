@@ -1,3 +1,5 @@
+import { loadSettings, saveSettings } from './persistence'
+
 export type JamMode = 'random' | 'manual'
 
 export type Preset = 'rare' | 'normal' | 'fast' | 'combo'
@@ -112,10 +114,13 @@ export interface Session {
   subscribe: (listener: () => void) => () => void
 }
 
-export function createSession(
-  initial: SessionSettings = { ...defaultSettings },
-): Session {
-  let settings: SessionSettings = { ...initial }
+export function createSession(initial?: Partial<SessionSettings>): Session {
+  const stored = loadSettings<Partial<SessionSettings>>()
+  let settings: SessionSettings = sanitizeSettings({
+    ...defaultSettings,
+    ...stored,
+    ...initial,
+  })
   let phase: Phase = 'setup'
   let globalBar = 0
   const listeners = new Set<() => void>()
@@ -127,6 +132,7 @@ export function createSession(
     getSettings: () => settings,
     setSettings: (patch) => {
       settings = { ...settings, ...patch }
+      saveSettings(toPersisted(settings))
       notify()
     },
     getPhase: () => phase,
@@ -146,5 +152,46 @@ export function createSession(
         listeners.delete(listener)
       }
     },
+  }
+}
+
+/** Поля пользовательской настройки (без runtime-состояния seed/nextTonic) для персистентности. */
+function toPersisted(s: SessionSettings): Record<string, unknown> {
+  return {
+    mode: s.mode,
+    tempo: s.tempo,
+    tonic: s.tonic,
+    size: s.size,
+    preset: s.preset,
+    useFlats: s.useFlats,
+    clickEnabled: s.clickEnabled,
+    modulationEnabled: s.modulationEnabled,
+  }
+}
+
+/** Приводит (возможно, повреждённые) настройки к валидному виду. */
+function sanitizeSettings(s: SessionSettings): SessionSettings {
+  const sizeParts =
+    typeof s.size === 'string' ? s.size.split('/').map(Number) : [NaN, NaN]
+  const [numerator, denominator] = sizeParts
+  const sizeValid =
+    SIZE_NUMERATORS.includes(numerator) && SIZE_DENOMINATORS.includes(denominator)
+  return {
+    mode: s.mode === 'manual' ? 'manual' : 'random',
+    tempo:
+      Number.isFinite(s.tempo) && s.tempo >= 20 && s.tempo <= 300
+        ? s.tempo
+        : defaultSettings.tempo,
+    tonic: TONIC_OPTIONS.includes(s.tonic) ? s.tonic : defaultSettings.tonic,
+    size: sizeValid ? s.size : defaultSettings.size,
+    preset: PRESETS.includes(s.preset) ? s.preset : 'normal',
+    useFlats: s.useFlats === true,
+    clickEnabled: s.clickEnabled === true,
+    modulationEnabled: s.modulationEnabled === true,
+    seed: Number.isInteger(s.seed) && s.seed >= 0 ? s.seed : 0,
+    nextTonic:
+      typeof s.nextTonic === 'string' && TONIC_OPTIONS.includes(s.nextTonic)
+        ? s.nextTonic
+        : null,
   }
 }
