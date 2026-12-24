@@ -1,0 +1,67 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-14-2026 22:10
+last_updated: 12-14-2026 22:22
+project: jam
+project_key: NOKEY
+tracking_system: file-system
+story_location: 
+  /home/administr/git/github/jam/_bmad-output/implementation-artifacts
+development_status:
+  epic-1: done
+  1-1-каркас-приложения: done
+  1-2-экран-запуска-режим-и-настройка-параметров: done
+  1-3-рендом-запуск: done
+  1-4-подготовка-перед-стартом-2-квадрата: done
+  epic-1-retrospective: optional
+
+  epic-2: done
+  2-1-экран-джема-тоника-и-ряд-тактов: done
+  2-2-текущий-квадрат-выделенный-и-предпросмотр-следующего: done
+  2-3-деление-такта-на-доли: done
+  2-4-диезы-и-бемоли: done
+  epic-2-retrospective: optional
+
+  epic-3: done
+  3-1-генерация-аккордовой-прогрессии: done
+  3-2-частота-смены-аккордов: done
+  3-3-метроном-визуальный-пульс-и-звук: done
+  3-4-бесконечное-воспроизведение: done
+  3-5-пауза-и-возобновление: done
+  epic-3-retrospective: optional
+
+  epic-4: done
+  4-1-модуляция-включение-и-смена-тоники: done
+  4-2-предупреждение-о-модуляции: done
+  4-3-сохранение-настроек: done
+  4-4-языки-интерфейса: done
+  4-5-тема-тёмная-светлая: done
+  epic-4-retrospective: optional

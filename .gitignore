@@ -9,5 +9,7 @@ dist-ssr
 .DS_Store
 .idea
 .vscode
-_bmad/
-_bmad-output/
+_bmad/*
+!_bmad/custom/
+_bmad/custom/config.user.toml
+_bmad-output/implementation-artifacts/user-feedback.md

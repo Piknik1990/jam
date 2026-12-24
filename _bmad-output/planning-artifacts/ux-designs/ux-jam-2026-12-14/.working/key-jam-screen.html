@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jam — мок экрана джема</title>
+<style>
+/*
+  Мок экрана джема (состояние «Игра» + «Модуляция»). Правят эти разделы spine:
+  - DESIGN.md → Colors, Typography, Components (bar-active / bar-upcoming /
+    bar-next / tonic-badge / button-primary / modulation-note)
+  - EXPERIENCE.md → State Patterns (Игра, Модуляция), Component Patterns,
+    Interaction Primitives (пауза = пробел), Key Flows KJ-1..KJ-4
+  Офлайн: только системные шрифты, без JS и сети.
+*/
+:root {
+  --background: #0B0E14;
+  --surface: #151B26;
+  --border: #2A3240;
+  --text-primary: #F5F7FA;
+  --text-secondary: #98A2B3;
+  --accent: #FFC247;
+  --accent-next: #4CC2FF;
+  --accent-warn: #FFB020;
+  --tonic: #5BE08A;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #05070b;
+  color: var(--text-primary);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+  padding: 24px;
+}
+.stage {
+  width: min(1280px, 100%);
+  aspect-ratio: 16 / 9;
+  background: var(--background);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 36px 44px;
+  position: relative;
+}
+/* верхняя полоса */
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; }
+.tonic-area { display: flex; align-items: center; gap: 18px; }
+.tonic-badge {
+  border: 3px solid var(--tonic);
+  color: var(--tonic);
+  border-radius: var(--radius-lg);
+  padding: 12px 28px;
+  font-size: 64px; font-weight: 800; line-height: 1;
+  letter-spacing: -0.02em;
+}
+.tonic-badge small { display:block; font-size: 13px; font-weight: 600; letter-spacing: 0.05em; opacity: .85; margin-bottom: 4px; }
+.new-tonic-badge {
+  border: 3px solid var(--accent-warn);
+  color: var(--accent-warn);
+  border-radius: var(--radius-lg);
+  padding: 12px 28px;
+  font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -0.02em;
+}
+.new-tonic-badge small { display:block; font-size: 13px; font-weight: 600; letter-spacing: 0.05em; opacity: .85; margin-bottom: 4px; }
+.mod-arrow { color: var(--accent-warn); font-size: 48px; font-weight: 800; display: flex; align-items: center; }
+.controls { display: flex; gap: 12px; }
+.btn {
+  border-radius: var(--radius-md);
+  font-size: 22px; font-weight: 700; padding: 14px 26px;
+  cursor: default; user-select: none;
+}
+.btn-pause { background: var(--accent); color: #111827; }
+.btn-pause small { display:block; font-size: 12px; font-weight: 600; opacity: .7; margin-top: 2px; }
+.btn-settings { background: var(--surface); color: var(--text-primary); border: 1px solid var(--border); }
+/* центр — текущий квадрат (главный фокус) */
+.current-square-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.current-square-label { color: var(--text-secondary); font-size: 18px; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 12px; }
+.bars { display: flex; gap: 16px; justify-content: center; align-items: stretch; }
+.bar {
+  min-width: 190px; min-height: 130px;
+  border-radius: var(--radius-md);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  font-size: 46px; font-weight: 700; line-height: 1.1;
+  padding: 10px 16px;
+}
+.bar .beatnum { font-size: 13px; font-weight: 600; opacity: .65; letter-spacing: 0.08em; margin-top: 6px; }
+.bar-past { background: #10151f; color: #4a5568; border: 1px solid var(--border); }
+.bar-active { background: var(--accent); color: #111827; box-shadow: 0 0 0 4px rgba(255,194,71,.25); }
+.bar-upcoming { background: transparent; color: var(--text-primary); border: 2px solid var(--border); }
+/* такт с несколькими аккордами — деление на доли */
+.bar .beats { display: flex; gap: 6px; width: 100%; }
+.beat-cell {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 10px; padding: 6px 2px;
+}
+.beat-cell .chord { font-size: 22px; font-weight: 700; line-height: 1.05; }
+.beat-cell .beatnum { font-size: 10px; font-weight: 600; opacity: .6; margin-top: 4px; }
+/* следующий квадрат — ниже, меньше, по центру */
+.next-square-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.next-square-label { color: var(--accent-next); font-size: 15px; font-weight: 600; letter-spacing: .08em; margin-bottom: 8px; }
+.bar-next {
+  min-width: 120px; min-height: 70px;
+  border-radius: var(--radius-md);
+  display: flex; justify-content: center; align-items: center;
+  font-size: 24px; font-weight: 700; line-height: 1.05;
+  background: transparent; color: var(--text-secondary);
+  border: 2px dashed var(--accent-next); padding: 6px 12px;
+}
+/* метаданные */
+.meta { position: absolute; right: 44px; bottom: 34px; color: var(--text-secondary); font-size: 20px; font-weight: 600; }
+.caption { color: var(--text-secondary); font-size: 15px; max-width: 1000px; text-align:center; }
+h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spacing: .04em; }
+</style>
+</head>
+<body>
+
+<h2>СОСТОЯНИЕ 1 — ИГРА (тоника Am, активный такт Dm)</h2>
+<div class="stage">
+  <div class="topbar">
+    <div class="tonic-area">
+      <div class="tonic-badge"><small>ТОНИКА</small>Am</div>
+    </div>
+    <div class="controls">
+      <div class="btn btn-settings">Настройки</div>
+      <div class="btn btn-pause">Пауза<small>Пробел</small></div>
+    </div>
+  </div>
+
+  <div class="current-square-wrap">
+    <div class="current-square-label">ТЕКУЩИЙ КВАДРАТ</div>
+    <div class="bars">
+      <div class="bar bar-past">Am<span class="beatnum">такт 1</span></div>
+      <div class="bar bar-active">Dm<span class="beatnum">такт 2</span></div>
+      <div class="bar bar-upcoming">
+        <div class="beats">
+          <div class="beat-cell"><span class="chord">Em</span><span class="beatnum">доли 1–2</span></div>
+          <div class="beat-cell"><span class="chord">Dm</span><span class="beatnum">доли 3–4</span></div>
+        </div>
+        <span class="beatnum">такт 3</span>
+      </div>
+      <div class="bar bar-upcoming">C<span class="beatnum">такт 4</span></div>
+    </div>
+  </div>
+
+  <div class="next-square-wrap">
+    <div class="next-square-label">СЛЕДУЮЩИЙ КВАДРАТ</div>
+    <div class="bars">
+      <div class="bar-next">F</div>
+      <div class="bar-next">G</div>
+      <div class="bar-next">Em</div>
+      <div class="bar-next">Am</div>
+    </div>
+  </div>
+
+  <div class="meta">100 BPM · 4/4</div>
+</div>
+<p class="caption">Фокус — на текущем квадрате. Такт 3 с двумя аккордами показан в сокращённом виде: <b>Em|Dm</b> (2+2 доли). Если сократить нельзя (напр. <b>Em Em Em Dm</b> = 3+1), показываются все 4 доли. Следующий квадрат — ниже, меньше, по центру. Пауза — кнопка и клавиша «Пробел».</p>
+
+<h2>СОСТОЯНИЕ 2 — МОДУЛЯЦИЯ (за 4 квадрата до смены)</h2>
+<div class="stage">
+  <div class="topbar">
+    <div class="tonic-area">
+      <div class="tonic-badge"><small>ТОНИКА</small>Am</div>
+      <div class="mod-arrow">→</div>
+      <div class="new-tonic-badge"><small>НОВАЯ ТОНИКА</small>F♯m</div>
+    </div>
+    <div class="controls">
+      <div class="btn btn-settings">Настройки</div>
+      <div class="btn btn-pause">Пауза<small>Пробел</small></div>
+    </div>
+  </div>
+
+  <div class="current-square-wrap">
+    <div class="current-square-label">ТЕКУЩИЙ КВАДРАТ</div>
+    <div class="bars">
+      <div class="bar bar-past">Am<span class="beatnum">такт 1</span></div>
+      <div class="bar bar-past">Dm<span class="beatnum">такт 2</span></div>
+      <div class="bar bar-past">Em|Dm<span class="beatnum">такт 3</span></div>
+      <div class="bar bar-active">C<span class="beatnum">такт 4</span></div>
+    </div>
+  </div>
+
+  <div class="next-square-wrap">
+    <div class="next-square-label">СЛЕДУЮЩИЙ КВАДРАТ</div>
+    <div class="bars">
+      <div class="bar-next">F♯m</div>
+      <div class="bar-next">Bm</div>
+      <div class="bar-next">C♯m</div>
+      <div class="bar-next">E</div>
+    </div>
+  </div>
+
+  <div class="meta">100 BPM · 4/4</div>
+</div>
+<p class="caption">Модуляция: у тоники стрелка → и плашка «Новая тоника F♯m» в том же стиле, что и «Тоника Am» (оранжевая рамка, чтобы отличать смену). Без сдвига остальных элементов. Следующий квадрат уже в новой тональности.</p>
+
+</body>
+</html>
