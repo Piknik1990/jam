@@ -11,6 +11,8 @@ import {
   randomSeed,
   type Theme,
 } from '../engine/session'
+import SoloGuitarist from './illustrations/SoloGuitarist'
+import Band from './illustrations/Band'
 
 const LANGUAGE_NAMES: Record<Language, string> = {
   en: 'English',
@@ -62,6 +64,12 @@ export default function StartScreen() {
 
   return (
     <main className="start-screen">
+      <div className="start-panel start-panel--left" aria-hidden="true">
+        <span className="start-panel-logo">JAM</span>
+        <SoloGuitarist />
+      </div>
+
+      <div className="start-center">
       <h1 className="title">Jam</h1>
 
       <fieldset className="mode-select">
@@ -278,6 +286,11 @@ export default function StartScreen() {
       <button type="button" className="btn-primary" onClick={handleStart}>
         {t('start')}
       </button>
+      </div>
+
+      <div className="start-panel start-panel--right" aria-hidden="true">
+        <Band />
+      </div>
     </main>
   )
 }

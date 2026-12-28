@@ -39,3 +39,7 @@
 - source_spec: _bmad-output/implementation-artifacts/spec-5-5-настройки-слайдер-и-селектор-тоники.md
   summary: Заменить toggle-button семантику (aria-pressed) на radiogroup/role=radio + roving focus для групп «лад» и «звук».
   evidence: Ревью 5.5 (BH-6): взаимоисключающие группы лучше передаются ролью radio (a11y).
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-6-инструкция-анимация.md
+  summary: Вынести общий NoteGlyph/хелпер анимации — сейчас дублируется в Band.tsx и SoloGuitarist.tsx.
+  evidence: Ревью 5.6 (BH-5).
