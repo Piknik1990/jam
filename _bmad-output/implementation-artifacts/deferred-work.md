@@ -55,3 +55,11 @@
 - source_spec: _bmad-output/implementation-artifacts/spec-5-9-язык-и-тема-в-углу.md
   summary: Показывать активный язык (сейчас активный просто убран из списка, и пользователь не видит текущий).
   evidence: Ревью 5.9 (BH-6): нет aria-current/индикации активного языка.
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-10-терминология-фраза.md
+  summary: Проверить немецкий перевод «фразы»: сейчас «Satz» (из фидбека №15), но музыкальная фраза по-немецки — «Phrase» («Satz» = часть/предложение).
+  evidence: Ревью 5.10 (BH-1): ошибка перенесена из user-feedback.md дословно.
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-10-терминология-фраза.md
+  summary: Пересмотреть определение «фразы» в Glossary PRD — сейчас это старое определение «квадрата» (по числителю размера), а музыкальная фраза так не задаётся.
+  evidence: Ревью 5.10 (BH-2).

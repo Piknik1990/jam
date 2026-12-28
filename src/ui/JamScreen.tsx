@@ -3,7 +3,7 @@ import { useSession } from './useSession'
 import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
 import { generateBars } from '../engine/progression'
 import {
-  barsPerSquare,
+  barsPerPhrase,
   beatsPerBar,
   beatDurationSec,
   modulationCountdown,
@@ -22,9 +22,9 @@ let lastModulatedBar = 0
 export default function JamScreen() {
   const { settings, phase, globalBar, segmentStartBar, setSettings, setGlobalBar, setPhase, setSegmentStartBar } = useSession()
   const t = (key: string) => translate(key, settings.language)
-  const perSquare = barsPerSquare(settings.size)
+  const perPhrase = barsPerPhrase(settings.size)
   const bpb = beatsPerBar(settings.size)
-  const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
+  const windowStartBar = Math.floor(globalBar / perPhrase) * perPhrase
   const activeBar = globalBar - windowStartBar
   // Локальный индекс окна внутри текущего тонического сегмента (новый сегмент = новый seed/тоника).
   const localWindowStartBar = Math.max(0, windowStartBar - segmentStartBar)
@@ -42,26 +42,26 @@ export default function JamScreen() {
         settings.preset,
         settings.seed,
         localWindowStartBar,
-        2 * perSquare,
+        2 * perPhrase,
       ),
     [settings.tonic, settings.size, settings.preset, settings.seed, localWindowStartBar],
   )
-  const current = plan.slice(0, perSquare)
-  const next = plan.slice(perSquare)
+  const current = plan.slice(0, perPhrase)
+  const next = plan.slice(perPhrase)
   const flats = settings.useFlats
   const period = modulationPeriodBars(settings.size, settings.tempo)
   const nextModBar = (Math.floor(globalBar / period) + 1) * period
   const showWarning =
     settings.modulationEnabled &&
     settings.nextTonic !== null &&
-    nextModBar - globalBar <= 4 * perSquare
+    nextModBar - globalBar <= 4 * perPhrase
   const nextTonicName =
     settings.nextTonic !== null ? spellChord(parseTonic(settings.nextTonic), flats) : null
-  const countdown = modulationCountdown(nextModBar, globalBar, perSquare)
+  const countdown = modulationCountdown(nextModBar, globalBar, perPhrase)
 
   // Подготовка: lead-in на 2 фразы перед позицией песни (AD-3, единый источник).
-  const leadInBeats = 2 * perSquare * bpb
-  const beatsPerPhrase = perSquare * bpb
+  const leadInBeats = 2 * perPhrase * bpb
+  const beatsPerPhrase = perPhrase * bpb
 
   const [litBeats, setLitBeats] = useState(0)
   const [songBeat, setSongBeat] = useState(0)
@@ -228,7 +228,7 @@ export default function JamScreen() {
       </div>
 
       <div className="jam-current">
-        <div className="jam-square" role="list" aria-label={t('current.square')}>
+        <div className="jam-phrase" role="list" aria-label={t('current.phrase')}>
           {current.map((bar, i) => {
             const cls =
               i < activeBar ? 'jam-bar past' : i === activeBar ? 'jam-bar active' : 'jam-bar'
@@ -271,8 +271,8 @@ export default function JamScreen() {
       </div>
 
       <div className="jam-next">
-        <span className="next-label">{t('next.square')}</span>
-        <div className="jam-square-next" role="list" aria-label={t('next.square')}>
+        <span className="next-label">{t('next.phrase')}</span>
+        <div className="jam-phrase-next" role="list" aria-label={t('next.phrase')}>
           {next.map((bar, i) => (
             <div key={i} className="jam-bar-next" role="listitem">
               {mergeSegments(bar).map((seg, j) => (

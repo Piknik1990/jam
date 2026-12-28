@@ -83,7 +83,7 @@ export function generateRandomSettings(): Partial<SessionSettings> {
   }
 }
 
-export function barsPerSquare(size: string): number {
+export function barsPerPhrase(size: string): number {
   return Number(size.split('/')[0])
 }
 
@@ -101,17 +101,17 @@ export function beatDurationSec(size: string, tempo: number): number {
   return (60 / tempo) * (4 / denominator)
 }
 
-/** Период модуляции в тактах: ~5 минут, округлённые до ближайшей границы квадрата. */
+/** Период модуляции в тактах: ~5 минут, округлённые до ближайшей границы фразы. */
 export function modulationPeriodBars(size: string, tempo: number): number {
-  const perSquare = barsPerSquare(size)
+  const perPhrase = barsPerPhrase(size)
   const barDurationSec = barDurationMs(size, tempo) / 1000
-  const squares = Math.max(1, Math.round(300 / barDurationSec / perSquare))
-  return squares * perSquare
+  const phrases = Math.max(1, Math.round(300 / barDurationSec / perPhrase))
+  return phrases * perPhrase
 }
 
-/** Обратный отсчёт фраз до модуляции: ceil((nextModBar - globalBar) / perSquare), минимум 1. */
-export function modulationCountdown(nextModBar: number, globalBar: number, perSquare: number): number {
-  return Math.max(1, Math.ceil((nextModBar - globalBar) / perSquare))
+/** Обратный отсчёт фраз до модуляции: ceil((nextModBar - globalBar) / perPhrase), минимум 1. */
+export function modulationCountdown(nextModBar: number, globalBar: number, perPhrase: number): number {
+  return Math.max(1, Math.ceil((nextModBar - globalBar) / perPhrase))
 }
 
 export type Phase = 'setup' | 'countin' | 'playing' | 'paused'
@@ -124,7 +124,7 @@ export interface Session {
   getGlobalBar: () => number
   setGlobalBar: (bar: number) => void
   /** Глобальный индекс такта начала текущего тонического сегмента: всегда кратен
-   *  perSquare; сбрасывается вместе с seed/тоникой при модуляции (на старте джема = 0).
+   *  perPhrase; сбрасывается вместе с seed/тоникой при модуляции (на старте джема = 0).
    *  Локальный индекс внутри сегмента = globalBar − segmentStartBar. */
   getSegmentStartBar: () => number
   setSegmentStartBar: (bar: number) => void

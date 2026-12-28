@@ -74,9 +74,9 @@ body {
 .btn-pause { background: var(--accent); color: #111827; }
 .btn-pause small { display:block; font-size: 12px; font-weight: 600; opacity: .7; margin-top: 2px; }
 .btn-settings { background: var(--surface); color: var(--text-primary); border: 1px solid var(--border); }
-/* центр — текущий квадрат (главный фокус) */
-.current-square-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-.current-square-label { color: var(--text-secondary); font-size: 18px; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 12px; }
+/* центр — текущая фраза (главный фокус) */
+.current-phrase-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.current-phrase-label { color: var(--text-secondary); font-size: 18px; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 12px; }
 .bars { display: flex; gap: 16px; justify-content: center; align-items: stretch; }
 .bar {
   min-width: 190px; min-height: 130px;
@@ -97,9 +97,9 @@ body {
 }
 .beat-cell .chord { font-size: 22px; font-weight: 700; line-height: 1.05; }
 .beat-cell .beatnum { font-size: 10px; font-weight: 600; opacity: .6; margin-top: 4px; }
-/* следующий квадрат — ниже, меньше, по центру */
-.next-square-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
-.next-square-label { color: var(--accent-next); font-size: 15px; font-weight: 600; letter-spacing: .08em; margin-bottom: 8px; }
+/* следующая фраза — ниже, меньше, по центру */
+.next-phrase-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.next-phrase-label { color: var(--accent-next); font-size: 15px; font-weight: 600; letter-spacing: .08em; margin-bottom: 8px; }
 .bar-next {
   min-width: 120px; min-height: 70px;
   border-radius: var(--radius-md);
@@ -128,8 +128,8 @@ h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spa
     </div>
   </div>
 
-  <div class="current-square-wrap">
-    <div class="current-square-label">ТЕКУЩИЙ КВАДРАТ</div>
+  <div class="current-phrase-wrap">
+    <div class="current-phrase-label">ТЕКУЩАЯ ФРАЗА</div>
     <div class="bars">
       <div class="bar bar-past">Am<span class="beatnum">такт 1</span></div>
       <div class="bar bar-active">Dm<span class="beatnum">такт 2</span></div>
@@ -144,8 +144,8 @@ h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spa
     </div>
   </div>
 
-  <div class="next-square-wrap">
-    <div class="next-square-label">СЛЕДУЮЩИЙ КВАДРАТ</div>
+  <div class="next-phrase-wrap">
+    <div class="next-phrase-label">СЛЕДУЮЩАЯ ФРАЗА</div>
     <div class="bars">
       <div class="bar-next">F</div>
       <div class="bar-next">G</div>
@@ -156,9 +156,9 @@ h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spa
 
   <div class="meta">100 BPM · 4/4</div>
 </div>
-<p class="caption">Фокус — на текущем квадрате. Такт 3 с двумя аккордами показан в сокращённом виде: <b>Em|Dm</b> (2+2 доли). Если сократить нельзя (напр. <b>Em Em Em Dm</b> = 3+1), показываются все 4 доли. Следующий квадрат — ниже, меньше, по центру. Пауза — кнопка и клавиша «Пробел».</p>
+<p class="caption">Фокус — на текущей фразе. Такт 3 с двумя аккордами показан в сокращённом виде: <b>Em|Dm</b> (2+2 доли). Если сократить нельзя (напр. <b>Em Em Em Dm</b> = 3+1), показываются все 4 доли. Следующая фраза — ниже, меньше, по центру. Пауза — кнопка и клавиша «Пробел».</p>
 
-<h2>СОСТОЯНИЕ 2 — МОДУЛЯЦИЯ (за 4 квадрата до смены)</h2>
+<h2>СОСТОЯНИЕ 2 — МОДУЛЯЦИЯ (за 4 фразы до смены)</h2>
 <div class="stage">
   <div class="topbar">
     <div class="tonic-area">
@@ -172,8 +172,8 @@ h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spa
     </div>
   </div>
 
-  <div class="current-square-wrap">
-    <div class="current-square-label">ТЕКУЩИЙ КВАДРАТ</div>
+  <div class="current-phrase-wrap">
+    <div class="current-phrase-label">ТЕКУЩАЯ ФРАЗА</div>
     <div class="bars">
       <div class="bar bar-past">Am<span class="beatnum">такт 1</span></div>
       <div class="bar bar-past">Dm<span class="beatnum">такт 2</span></div>
@@ -182,8 +182,8 @@ h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spa
     </div>
   </div>
 
-  <div class="next-square-wrap">
-    <div class="next-square-label">СЛЕДУЮЩИЙ КВАДРАТ</div>
+  <div class="next-phrase-wrap">
+    <div class="next-phrase-label">СЛЕДУЮЩАЯ ФРАЗА</div>
     <div class="bars">
       <div class="bar-next">F♯m</div>
       <div class="bar-next">Bm</div>
@@ -194,7 +194,7 @@ h2 { font-size: 18px; font-weight: 700; color: var(--text-secondary); letter-spa
 
   <div class="meta">100 BPM · 4/4</div>
 </div>
-<p class="caption">Модуляция: у тоники стрелка → и плашка «Новая тоника F♯m» в том же стиле, что и «Тоника Am» (оранжевая рамка, чтобы отличать смену). Без сдвига остальных элементов. Следующий квадрат уже в новой тональности.</p>
+<p class="caption">Модуляция: у тоники стрелка → и плашка «Новая тоника F♯m» в том же стиле, что и «Тоника Am» (оранжевая рамка, чтобы отличать смену). Без сдвига остальных элементов. Следующая фраза уже в новой тональности.</p>
 
 </body>
 </html>

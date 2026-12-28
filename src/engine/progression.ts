@@ -14,7 +14,7 @@ function createRng(seed: number): () => number {
 }
 
 /** Сколько долей держится один аккорд при заданном пресете.
- *  rare = раз в квадрат (bpb²), normal = раз в такт (bpb),
+ *  rare = раз в фразу (bpb²), normal = раз в такт (bpb),
  *  fast = каждый удар (несколько раз в такт),
  *  combo = случайный выбор из трёх вариантов на каждой смене. */
 function beatsPerChord(preset: Preset, bpb: number, rng: () => number): number {

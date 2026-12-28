@@ -17,7 +17,7 @@ const dictionary: Record<string, Entry> = {
   'size.denominator': { en: 'Time signature denominator', ru: 'Знаменатель размера', es: 'Denominador del compás', de: 'Taktart-Nenner', zh: '拍号分母' },
   rhythm: { en: 'Harmonic rhythm', ru: 'Гармонический ритм', es: 'Ritmo armónico', de: 'Harmonischer Rhythmus', zh: '和声节奏' },
   'preset.rare.name': { en: 'Very slow', ru: 'Очень медленный', es: 'Muy lento', de: 'Sehr langsam', zh: '非常慢' },
-  'preset.rare.desc': { en: 'one chord per square', ru: 'один аккорд на весь квадрат', es: 'un acorde por cuadrado', de: 'ein Akkord pro Quadrat', zh: '每方形一个和弦' },
+  'preset.rare.desc': { en: 'one chord per phrase', ru: 'один аккорд на всю фразу', es: 'un acorde por frase musical', de: 'ein Akkord pro Satz', zh: '每乐句一个和弦' },
   'preset.normal.name': { en: 'Moderate', ru: 'Умеренный', es: 'Moderado', de: 'Mäßig', zh: '中等' },
   'preset.normal.desc': { en: 'one chord per bar', ru: 'один аккорд на такт', es: 'un acorde por compás', de: 'ein Akkord pro Takt', zh: '每小节一个和弦' },
   'preset.fast.name': { en: 'Fast', ru: 'Быстрый', es: 'Rápido', de: 'Schnell', zh: '快' },
@@ -46,7 +46,7 @@ const dictionary: Record<string, Entry> = {
   countin: { en: 'Count-in', ru: 'Подготовка', es: 'Preparación', de: 'Einzählung', zh: '预备' },
   'tonic.badge': { en: 'TONIC', ru: 'ТОНИКА', es: 'TÓNICA', de: 'TONIKA', zh: '主音' },
   'new.tonic': { en: 'NEW TONIC', ru: 'НОВАЯ ТОНИКА', es: 'NUEVA TÓNICA', de: 'NEUE TONIKA', zh: '新主音' },
-  'next.square': { en: 'NEXT SQUARE', ru: 'СЛЕДУЮЩИЙ КВАДРАТ', es: 'SIGUIENTE CUADRADO', de: 'NÄCHSTES QUADRAT', zh: '下一个方形' },
+  'next.phrase': { en: 'NEXT PHRASE', ru: 'СЛЕДУЮЩАЯ ФРАЗА', es: 'SIGUIENTE FRASE MUSICAL', de: 'NÄCHSTER SATZ', zh: '下一个乐句' },
   pause: { en: 'Pause', ru: 'Пауза', es: 'Pausa', de: 'Pause', zh: '暂停' },
   resume: { en: 'Resume', ru: 'Продолжить', es: 'Reanudar', de: 'Fortsetzen', zh: '继续' },
   'sound.on': { en: 'Turn metronome sound off', ru: 'Выключить звук метронома', es: 'Apagar sonido del metrónomo', de: 'Metronomton aus', zh: '关闭节拍器声音' },
@@ -55,7 +55,7 @@ const dictionary: Record<string, Entry> = {
   'flats.sharps': { en: '♯ Sharps', ru: '♯ Диезы', es: '♯ Sostenidos', de: '♯ Kreuze', zh: '♯ 升号' },
   'flats.flats': { en: '♭ Flats', ru: '♭ Бемоли', es: '♭ Bemoles', de: '♭ Bes', zh: '♭ 降号' },
   beats: { en: 'beats', ru: 'доли', es: 'tiempos', de: 'Schläge', zh: '拍' },
-  'current.square': { en: 'Current square', ru: 'Текущий квадрат', es: 'Cuadrado actual', de: 'Aktuelles Quadrat', zh: '当前方形' },
+  'current.phrase': { en: 'Current phrase', ru: 'Текущая фраза', es: 'Frase musical actual', de: 'Aktueller Satz', zh: '当前乐句' },
 }
 
 export function translate(key: string, lang: Language): string {
