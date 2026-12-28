@@ -109,6 +109,11 @@ export function modulationPeriodBars(size: string, tempo: number): number {
   return squares * perSquare
 }
 
+/** Обратный отсчёт фраз до модуляции: ceil((nextModBar - globalBar) / perSquare), минимум 1. */
+export function modulationCountdown(nextModBar: number, globalBar: number, perSquare: number): number {
+  return Math.max(1, Math.ceil((nextModBar - globalBar) / perSquare))
+}
+
 export type Phase = 'setup' | 'countin' | 'playing' | 'paused'
 
 export interface Session {

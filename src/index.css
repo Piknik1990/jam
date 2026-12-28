@@ -285,6 +285,50 @@ body {
   line-height: 1;
 }
 
+.modulation-count {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 24px;
+  font-weight: 700;
+  vertical-align: baseline;
+  transform-origin: center;
+  animation: mod-pop 0.22s ease-out;
+}
+
+.modulation-count-pulse {
+  display: inline-block;
+  transform-origin: center;
+  animation: mod-pulse 0.28s ease-in-out;
+}
+
+@keyframes mod-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mod-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modulation-count,
+  .modulation-count-pulse {
+    animation: none;
+  }
+}
+
 .jam-controls {
   display: flex;
   gap: 12px;

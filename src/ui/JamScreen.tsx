@@ -6,6 +6,7 @@ import {
   barsPerSquare,
   beatsPerBar,
   beatDurationSec,
+  modulationCountdown,
   modulationPeriodBars,
   randomSeed,
   randomTonic,
@@ -55,6 +56,7 @@ export default function JamScreen() {
     nextModBar - globalBar <= 4 * perSquare
   const nextTonicName =
     settings.nextTonic !== null ? spellChord(parseTonic(settings.nextTonic), flats) : null
+  const countdown = modulationCountdown(nextModBar, globalBar, perSquare)
 
   // Подготовка: lead-in на 2 фразы перед позицией песни (AD-3, единый источник).
   const leadInBeats = 2 * perSquare * bpb
@@ -155,7 +157,14 @@ export default function JamScreen() {
           {showWarning && nextTonicName !== null && (
             <div className="modulation-note" role="status" aria-live="polite">
               <span className="modulation-label">{t('new.tonic')}</span>
-              <span className="modulation-value">{nextTonicName}</span>
+              <span className="modulation-value">
+                {nextTonicName}
+                <span className="modulation-count" key={countdown} aria-hidden="true">
+                  <span className="modulation-count-pulse" key={songBeat}>
+                    ({countdown})
+                  </span>
+                </span>
+              </span>
             </div>
           )}
         </div>
