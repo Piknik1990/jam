@@ -14,6 +14,7 @@ import {
 import { metronome } from '../engine/metronome'
 import { translate } from '../engine/i18n'
 import { advanceCountin, nextPauseState } from '../engine/countin'
+import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 
 /** Глобальный счётчик последней модуляции — переживает перемонтирование JamScreen (пауза→подготовка→игра). */
 let lastModulatedBar = 0
@@ -292,6 +293,7 @@ export default function JamScreen() {
           ))}
         </div>
       </div>
+      <LanguageThemeSwitcher />
     </main>
   )
 }

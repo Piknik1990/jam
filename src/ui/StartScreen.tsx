@@ -1,6 +1,6 @@
 import { useSession } from './useSession'
 import { metronome } from '../engine/metronome'
-import { LANGUAGES, translate, type Language } from '../engine/i18n'
+import { translate } from '../engine/i18n'
 import { FLAT_NAMES, SHARP_NAMES, parseTonic, spellChord } from '../engine/chords'
 import { clampTempo, TEMPO_MAX, TEMPO_MIN, tonicToString } from '../engine/settings-ui'
 import {
@@ -9,18 +9,10 @@ import {
   SIZE_NUMERATORS,
   generateRandomSettings,
   randomSeed,
-  type Theme,
 } from '../engine/session'
 import SoloGuitarist from './illustrations/SoloGuitarist'
 import Band from './illustrations/Band'
-
-const LANGUAGE_NAMES: Record<Language, string> = {
-  en: 'English',
-  ru: 'Русский',
-  es: 'Español',
-  de: 'Deutsch',
-  zh: '中文',
-}
+import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 
 export default function StartScreen() {
   const { settings, setSettings, setPhase } = useSession()
@@ -257,32 +249,6 @@ export default function StartScreen() {
 
       {settings.mode !== 'manual' && modulationToggle}
 
-      <label className="field">
-        <span>{t('language')}</span>
-        <select
-          value={settings.language}
-          onChange={(e) => setSettings({ language: e.target.value as Language })}
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l} value={l}>
-              {LANGUAGE_NAMES[l]}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="field">
-        <span>{t('theme')}</span>
-        <select
-          value={settings.theme}
-          onChange={(e) => setSettings({ theme: e.target.value as Theme })}
-        >
-          <option value="dark">{t('theme.dark')}</option>
-          <option value="light">{t('theme.light')}</option>
-          <option value="auto">{t('theme.auto')}</option>
-        </select>
-      </label>
-
       <button type="button" className="btn-primary" onClick={handleStart}>
         {t('start')}
       </button>
@@ -291,6 +257,8 @@ export default function StartScreen() {
       <div className="start-panel start-panel--right" aria-hidden="true">
         <Band />
       </div>
+
+      <LanguageThemeSwitcher />
     </main>
   )
 }

@@ -1,15 +1,8 @@
 import { useEffect } from 'react'
 import { useSession } from './useSession'
-import type { Theme } from '../engine/session'
+import { resolveTheme } from '../engine/theme'
 import StartScreen from './StartScreen'
 import JamScreen from './JamScreen'
-
-function resolveTheme(theme: Theme): 'dark' | 'light' {
-  if (theme === 'auto') {
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-  }
-  return theme
-}
 
 export default function App() {
   const { phase, settings } = useSession()
