@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSession } from './useSession'
 import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
 import { generateBars } from '../engine/progression'
 import {
   barsPerSquare,
+  barDurationMs,
   beatsPerBar,
+  beatDurationSec,
   modulationPeriodBars,
   randomSeed,
   randomTonic,
 } from '../engine/session'
 import { metronome } from '../engine/metronome'
 import { translate } from '../engine/i18n'
+import { advanceCountin, COUNTIN_START, nextPauseState } from '../engine/countin'
 
 /** Глобальный счётчик последней модуляции — переживает перемонтирование JamScreen (пауза→подготовка→игра). */
 let lastModulatedBar = 0
@@ -27,6 +30,8 @@ export default function JamScreen() {
   tonicRef.current = settings.tonic
   const nextTonicRef = useRef(settings.nextTonic)
   nextTonicRef.current = settings.nextTonic
+  const clickEnabledRef = useRef(settings.clickEnabled)
+  clickEnabledRef.current = settings.clickEnabled
   const plan = useMemo(
     () =>
       generateBars(
@@ -50,6 +55,25 @@ export default function JamScreen() {
     nextModBar - globalBar <= 4 * perSquare
   const nextTonicName =
     settings.nextTonic !== null ? spellChord(parseTonic(settings.nextTonic), flats) : null
+
+  // Подготовка: зарезервированное поле над текущей фразой. Отсчёт — wall-clock (setTimeout),
+  // как раньше в CountinScreen; сбрасывается при каждом входе в фазу `countin`.
+  const totalBars = 2 * perSquare
+  const durationMs = barDurationMs(settings.size, settings.tempo)
+  const [litBars, setLitBars] = useState(COUNTIN_START)
+
+  useEffect(() => {
+    if (phase !== 'countin') return
+    const step = advanceCountin(litBars, totalBars)
+    if (step.done) {
+      metronome.setClickEnabled(clickEnabledRef.current)
+      metronome.start(beatDurationSec(settings.size, settings.tempo))
+      setPhase('playing')
+      return
+    }
+    const timer = setTimeout(() => setLitBars(step.litBars), durationMs)
+    return () => clearTimeout(timer)
+  }, [phase, litBars, totalBars, durationMs, setPhase, settings.tempo, settings.size])
 
   useEffect(() => {
     const bpb = beatsPerBar(settings.size)
@@ -90,14 +114,12 @@ export default function JamScreen() {
     metronome.setClickEnabled(next)
   }
 
-  const togglePause = () => {
-    if (phase === 'playing') {
-      metronome.pause()
-      setPhase('paused')
-    } else if (phase === 'paused') {
-      setPhase('countin')
-    }
-  }
+  const togglePause = useCallback(() => {
+    if (phase === 'playing') metronome.pause()
+    const next = nextPauseState(phase, litBars)
+    setLitBars(next.litBars)
+    setPhase(next.phase)
+  }, [phase, litBars, setLitBars, setPhase])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -105,16 +127,13 @@ export default function JamScreen() {
       const target = e.target as HTMLElement | null
       if (target && target.closest('button, input, select, textarea, a')) return
       e.preventDefault()
-      if (phase === 'playing') {
-        metronome.pause()
-        setPhase('paused')
-      } else if (phase === 'paused') {
-        setPhase('countin')
-      }
+      togglePause()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [phase, setPhase])
+  }, [togglePause])
+
+  const isPaused = phase === 'paused'
 
   return (
     <main className="jam-screen">
@@ -138,10 +157,10 @@ export default function JamScreen() {
             type="button"
             className="pause-toggle"
             onClick={togglePause}
-            aria-pressed={phase === 'paused'}
-            aria-label={phase === 'playing' ? t('pause') : t('resume')}
+            aria-pressed={isPaused}
+            aria-label={isPaused ? t('resume') : t('pause')}
           >
-            {phase === 'playing' ? `⏸ ${t('pause')}` : `▶ ${t('resume')}`}
+            {isPaused ? `▶ ${t('resume')}` : `⏸ ${t('pause')}`}
           </button>
           <button
             type="button"
@@ -162,6 +181,29 @@ export default function JamScreen() {
             {flats ? t('flats.flats') : t('flats.sharps')}
           </button>
         </div>
+      </div>
+
+      <div className="countin-zone">
+        {(phase === 'countin' || phase === 'paused') && (
+          <div
+            className={phase === 'paused' ? 'countin-strip countin-strip--paused' : 'countin-strip'}
+            role="progressbar"
+            aria-label={t('countin')}
+            aria-valuemin={1}
+            aria-valuemax={totalBars}
+            aria-valuenow={Math.min(litBars, totalBars)}
+            aria-valuetext={phase === 'paused' ? t('pause') : undefined}
+          >
+            <span className="countin-caption">{settings.tempo} BPM</span>
+            <div className="countin-bars">
+              {Array.from({ length: totalBars }, (_, i) => {
+                const lit = i < litBars ? ' lit' : ''
+                const start = i === perSquare ? ' countin-bar--phrase-start' : ''
+                return <span key={i} className={`countin-bar${lit}${start}`} />
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="jam-current">

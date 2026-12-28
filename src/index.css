@@ -186,37 +186,6 @@ body {
   background: var(--accent-active);
 }
 
-.preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 16px 24px;
-  border: 2px solid var(--border-input);
-  border-radius: var(--radius-lg);
-}
-
-.preview-label {
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
-}
-
-.preview-value {
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.countin-screen {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  padding: 32px;
-}
-
 .jam-screen {
   min-height: 100%;
   display: flex;
@@ -468,24 +437,39 @@ body {
   font-weight: 700;
 }
 
-.countin-squares {
+/* Зарезервированная зона подготовки над текущей фразой: держит высоту всегда,
+   чтобы появление/исчезновение поля подготовки не сдвигало фразы. */
+.countin-zone {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.countin-strip {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
 }
 
-.countin-square {
+.countin-caption {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.countin-bars {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .countin-bar {
-  width: 72px;
-  height: 96px;
-  border-radius: var(--radius-md);
+  width: 28px;
+  height: 48px;
+  border-radius: var(--radius-sm);
   border: 2px solid var(--border-input);
   background: var(--surface);
 }
@@ -493,5 +477,16 @@ body {
 .countin-bar.lit {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+/* Визуальный разделитель: первая фраза | вторая фраза. */
+.countin-bar--phrase-start {
+  margin-left: 18px;
+}
+
+/* Замерло в ч/б: на паузе отсчёт замирает и обесцвечивается. */
+.countin-strip--paused {
+  filter: grayscale(1);
+  opacity: 0.7;
 }
 

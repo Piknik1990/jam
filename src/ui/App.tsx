@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useSession } from './useSession'
 import type { Theme } from '../engine/session'
 import StartScreen from './StartScreen'
-import CountinScreen from './CountinScreen'
 import JamScreen from './JamScreen'
 
 function resolveTheme(theme: Theme): 'dark' | 'light' {
@@ -33,7 +32,6 @@ export default function App() {
     return () => media.removeEventListener('change', apply)
   }, [settings.theme])
 
-  if (phase === 'countin') return <CountinScreen />
-  if (phase === 'playing' || phase === 'paused') return <JamScreen />
+  if (phase === 'countin' || phase === 'playing' || phase === 'paused') return <JamScreen />
   return <StartScreen />
 }
