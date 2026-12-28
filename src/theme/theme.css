@@ -11,7 +11,6 @@
   --accent-glow: rgba(255, 194, 71, 0.25);
   --accent-hover: #ffd274;
   --accent-active: #f0b23a;
-  --bar-sep: rgba(255, 255, 255, 0.25);
   --accent-next: #4cc2ff;
   --accent-warn: #ffb020;
   --beat-active: #4cc2ff;
@@ -42,7 +41,6 @@
   --accent-glow: rgba(180, 83, 9, 0.15);
   --accent-hover: #92400e;
   --accent-active: #78350f;
-  --bar-sep: rgba(0, 0, 0, 0.18);
   --accent-next: #0369a1;
   --accent-warn: #b45309;
   --beat-active: #0369a1;

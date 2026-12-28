@@ -423,6 +423,7 @@ body {
   min-width: 160px;
   min-height: 110px;
   display: flex;
+  gap: 12px;
   border-radius: var(--radius-md);
   border: 2px solid var(--border-input);
   background: var(--surface);
@@ -430,7 +431,7 @@ body {
 }
 
 .bar-segment {
-  min-width: 0;
+  min-width: max-content;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -439,13 +440,10 @@ body {
   padding: 8px;
 }
 
-.bar-segment + .bar-segment {
-  border-left: 2px solid var(--bar-sep);
-}
-
 .seg-chord {
   font-size: 42px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .seg-beats {
@@ -503,6 +501,7 @@ body {
 .next-seg-chord {
   font-size: 24px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .next-seg-beats {

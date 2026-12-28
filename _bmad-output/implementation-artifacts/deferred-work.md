@@ -43,3 +43,7 @@
 - source_spec: _bmad-output/implementation-artifacts/spec-5-6-инструкция-анимация.md
   summary: Вынести общий NoteGlyph/хелпер анимации — сейчас дублируется в Band.tsx и SoloGuitarist.tsx.
   evidence: Ревью 5.6 (BH-5).
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-7-перенос-названий-аккордов.md
+  summary: Превью следующей фразы (`jam-bar-next`) страдает тем же overflow при «быстром» пресете — нужен тот же фикс (max-content/nowrap/зазор).
+  evidence: Ревью 5.7: фикс был только для текущей фразы; превью осталось без обработки.
