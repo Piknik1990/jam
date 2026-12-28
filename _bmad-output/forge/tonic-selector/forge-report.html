@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Report — Селектор тоники и панель настроек</title>
+<style>
+  :root { --ink:#14161a; --muted:#5b6472; --line:#e3e6ea; --accent:#b23a2a; --paper:#f7f4ee; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:48px 24px 80px; }
+  header { display:flex; align-items:center; gap:28px; margin-bottom:28px; }
+  .seal { flex:none; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0; }
+  .outcome { display:inline-block; margin-top:10px; font-weight:700; letter-spacing:.12em; color:var(--accent); }
+  section { margin-top:28px; }
+  h2 { font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:6px; }
+  ul { margin:10px 0 0; padding-left:18px; }
+  li { margin:6px 0; }
+  .rej li { color:#7a3b2f; }
+  .persona { display:flex; gap:10px; align-items:baseline; margin:6px 0; }
+  .icon { width:22px; text-align:center; }
+  .meta { margin-top:36px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">
+      <svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="HARDENED">
+        <defs><radialGradient id="wax" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#c34a38"/><stop offset="100%" stop-color="#7c1f16"/>
+        </radialGradient></defs>
+        <circle cx="60" cy="60" r="56" fill="url(#wax)" stroke="#5c130c" stroke-width="3"/>
+        <circle cx="60" cy="60" r="42" fill="none" stroke="#e9b7a0" stroke-width="2" stroke-dasharray="3 4"/>
+        <text x="60" y="57" text-anchor="middle" fill="#fbe9d8" font-family="Georgia,serif" font-size="16" font-weight="bold" letter-spacing="1.5">HARDENED</text>
+        <text x="60" y="76" text-anchor="middle" fill="#fbe9d8" font-family="Georgia,serif" font-size="11">IDEA FORGED</text>
+      </svg>
+    </div>
+    <div>
+      <h1>Селектор тоники и панель настроек</h1>
+      <p class="sub">Forge-сессия · Jam · 2026-12-26</p>
+      <span class="outcome">ИСХОД: ИДЕЯ ЗАКАЛЕНА</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Что было под атакой</h2>
+    <p>Трёхзонный селектор тоники (лад + нота + знак ♯/♭, 11 кнопок) вместо выпадающего списка из 24 тоник.</p>
+  </section>
+
+  <section>
+    <h2>Заблокированные решения</h2>
+    <ul>
+      <li><b>Тоника = 14 кнопок:</b> лад (мажор/минор, 2) + звук (12 хроматических), подписи следуют глобальному ♯/♭, плюс предпросмотр результата.</li>
+      <li><b>♯/♭ — глобальный тумблер</b> (<code>useFlats</code>), уже персистится; продублировать ту же кнопку в настройки.</li>
+      <li><b>Панель — слои по частоте:</b> главный (темп + тоника), вторичный (гармонический ритм), свёрнутый (размер + модуляция).</li>
+      <li><b>Ввод:</b> частые — крупные мишени (темп = слайдер + стрелки + ввод); редкие — компактно и свёрнуто (размер — выпадающие).</li>
+      <li><b>Движок не трогаем:</b> тоника хранится канонически с диезами.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Отвергнуто и почему</h2>
+    <ul class="rej">
+      <li><b>3-зонный селектор</b> — переусложнён: лишние клики, «декомпозиция» в голове, зона знака дублирует <code>useFlats</code>.</li>
+      <li><b>Выбор бемольной тоники отдельно</b> — вторая запись той же высоты.</li>
+      <li><b>Размер кнопками-сегментами</b> — ~80 вариантов засорят интерфейс.</li>
+      <li><b>Валидация <code>E♯m</code></b> — отпала, зоны знака больше нет.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Слабые места, пережившие атаку</h2>
+    <ul>
+      <li>12 кнопок звуков в ряд — нужна компактная раскладка, чтобы не превратиться в «ещё один шумный блок» (вынесено в дизайн-проработку).</li>
+      <li>«Меньше форматов ввода» не абсолют — редкие контролы допустимо держать компактными выпадающими в свёрнутом слое.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Кто давил на идею</h2>
+    <div class="persona"><span class="icon">🎨</span><span><b>Салли</b> (UX Designer) — вела сессию, срезала симптом-фикс и вывела к «слоям по частоте».</span></div>
+    <div class="persona"><span class="icon">🎸</span><span><b>Толя</b> (ведущий джема) — «3 действия вместо одного "увидел-тыкнул"».</span></div>
+    <div class="persona"><span class="icon">🎸</span><span><b>Лера</b> (басистка на тачпаде) — «мне не нужно меньше настроек, мне нужно не целиться».</span></div>
+  </section>
+
+  <p class="meta">Мемлог: <code>_bmad-output/forge/tonic-selector/.memlog.md</code> · Дистиллят: <code>forged-idea.md</code></p>
+</div>
+</body>
+</html>
