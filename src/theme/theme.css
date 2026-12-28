@@ -14,6 +14,7 @@
   --bar-sep: rgba(255, 255, 255, 0.25);
   --accent-next: #4cc2ff;
   --accent-warn: #ffb020;
+  --beat-active: #4cc2ff;
   --tonic: #5be08a;
   --border-input: #6b7280;
   --radius-sm: 8px;
@@ -37,6 +38,7 @@
   --bar-sep: rgba(0, 0, 0, 0.18);
   --accent-next: #0369a1;
   --accent-warn: #b45309;
+  --beat-active: #0369a1;
   --tonic: #15803d;
   --border-input: #9ca3af;
 }

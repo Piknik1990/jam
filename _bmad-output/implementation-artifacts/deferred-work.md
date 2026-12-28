@@ -19,3 +19,15 @@
 - source_spec: _bmad-output/implementation-artifacts/spec-5-3-подготовка-не-скрывает-контекст.md
   summary: Размер (тактовый размер) не показан в экране джема/отсчёте после удаления из подписи.
   evidence: Подпись по интенту — только BPM; размер виден только на стартовом экране. Стоит подумать, показывать ли размер в джеме (BH-3).
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-2-бит-пульс-и-клик-в-подготовке.md
+  summary: Число точек отсчёта растёт квадратично (2·n²: 16/16 → 512) — нужен верхний предел/компактный рендер.
+  evidence: leadInBeats = 2·perSquare·bpb, оба = числитель; для больших размеров поле подготовки расползается (BH-1).
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-2-бит-пульс-и-клик-в-подготовке.md
+  summary: Добавить компонент-тест JamScreen (отсчёт→игра, пауза в отсчёте) — нужен @testing-library/react + jsdom.
+  evidence: Репозиторий без компонент-тест-харнеса; чистая логика покрыта, React-проводка — нет (VG-2).
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-2-бит-пульс-и-клик-в-подготовке.md
+  summary: Сбрасывать songStartBeat (и segmentStartBar/lastModulatedBar) при старте нового джема.
+  evidence: Латентно: нет пути из игры в setup без перезагрузки (BH-4).

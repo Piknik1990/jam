@@ -4,7 +4,6 @@ import { mergeSegments, parseTonic, spellChord } from '../engine/chords'
 import { generateBars } from '../engine/progression'
 import {
   barsPerSquare,
-  barDurationMs,
   beatsPerBar,
   beatDurationSec,
   modulationPeriodBars,
@@ -13,7 +12,7 @@ import {
 } from '../engine/session'
 import { metronome } from '../engine/metronome'
 import { translate } from '../engine/i18n'
-import { advanceCountin, COUNTIN_START, nextPauseState } from '../engine/countin'
+import { advanceCountin, nextPauseState } from '../engine/countin'
 
 /** Глобальный счётчик последней модуляции — переживает перемонтирование JamScreen (пауза→подготовка→игра). */
 let lastModulatedBar = 0
@@ -22,6 +21,7 @@ export default function JamScreen() {
   const { settings, phase, globalBar, segmentStartBar, setSettings, setGlobalBar, setPhase, setSegmentStartBar } = useSession()
   const t = (key: string) => translate(key, settings.language)
   const perSquare = barsPerSquare(settings.size)
+  const bpb = beatsPerBar(settings.size)
   const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
   const activeBar = globalBar - windowStartBar
   // Локальный индекс окна внутри текущего тонического сегмента (новый сегмент = новый seed/тоника).
@@ -56,36 +56,41 @@ export default function JamScreen() {
   const nextTonicName =
     settings.nextTonic !== null ? spellChord(parseTonic(settings.nextTonic), flats) : null
 
-  // Подготовка: зарезервированное поле над текущей фразой. Отсчёт — wall-clock (setTimeout),
-  // как раньше в CountinScreen; сбрасывается при каждом входе в фазу `countin`.
-  const totalBars = 2 * perSquare
-  const durationMs = barDurationMs(settings.size, settings.tempo)
-  const [litBars, setLitBars] = useState(COUNTIN_START)
+  // Подготовка: lead-in на 2 фразы перед позицией песни (AD-3, единый источник).
+  const leadInBeats = 2 * perSquare * bpb
+  const beatsPerPhrase = perSquare * bpb
 
+  const [litBeats, setLitBeats] = useState(0)
+  const [songBeat, setSongBeat] = useState(0)
+
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
+
+  // Старт отсчёта: метроном ведёт lead-in, клик звучит и в отсчёте.
   useEffect(() => {
     if (phase !== 'countin') return
-    const step = advanceCountin(litBars, totalBars)
-    if (step.done) {
-      metronome.setClickEnabled(clickEnabledRef.current)
-      metronome.start(beatDurationSec(settings.size, settings.tempo))
-      setPhase('playing')
-      return
-    }
-    const timer = setTimeout(() => setLitBars(step.litBars), durationMs)
-    return () => clearTimeout(timer)
-  }, [phase, litBars, totalBars, durationMs, setPhase, settings.tempo, settings.size])
+    metronome.setClickEnabled(clickEnabledRef.current)
+    metronome.start(beatDurationSec(settings.size, settings.tempo), leadInBeats)
+  }, [phase, settings.size, settings.tempo, leadInBeats])
 
   useEffect(() => {
-    const bpb = beatsPerBar(settings.size)
-    const period = modulationPeriodBars(settings.size, settings.tempo)
     let rafId: number
     const tick = () => {
-      const beat = metronome.getBeatIndex()
-      const globalBar = Math.floor(beat / bpb)
-      setGlobalBar(globalBar)
+      const beat = metronome.getSongBeat()
+      const sessionBeat = metronome.getBeatIndex()
+      setSongBeat(beat)
+
+      const gb = Math.floor(beat / bpb)
+      setGlobalBar(gb)
+
+      if (phaseRef.current === 'countin') {
+        const progress = advanceCountin(sessionBeat, leadInBeats)
+        setLitBeats(progress.litBeats)
+        if (progress.done) setPhase('playing')
+      }
 
       if (settings.modulationEnabled) {
-        const crossedBar = Math.floor(globalBar / period) * period
+        const crossedBar = Math.floor(gb / period) * period
         if (crossedBar > lastModulatedBar) {
           lastModulatedBar = crossedBar
           const current = nextTonicRef.current ?? tonicRef.current
@@ -106,7 +111,7 @@ export default function JamScreen() {
     }
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [settings.size, settings.tempo, settings.modulationEnabled, setGlobalBar, setSettings, setSegmentStartBar])
+  }, [bpb, leadInBeats, period, settings.modulationEnabled, setGlobalBar, setSettings, setSegmentStartBar, setPhase])
 
   const toggleSound = () => {
     const next = !settings.clickEnabled
@@ -115,11 +120,11 @@ export default function JamScreen() {
   }
 
   const togglePause = useCallback(() => {
-    if (phase === 'playing') metronome.pause()
-    const next = nextPauseState(phase, litBars)
-    setLitBars(next.litBars)
-    setPhase(next.phase)
-  }, [phase, litBars, setLitBars, setPhase])
+    if (phase === 'playing' || phase === 'countin') metronome.pause()
+    const transition = nextPauseState(phase, litBeats)
+    setLitBeats(transition.litBeats)
+    setPhase(transition.phase)
+  }, [phase, litBeats, setLitBeats, setPhase])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -134,6 +139,8 @@ export default function JamScreen() {
   }, [togglePause])
 
   const isPaused = phase === 'paused'
+  const isPlaying = phase === 'playing'
+  const activeBeat = isPlaying ? songBeat % bpb : -1
 
   return (
     <main className="jam-screen">
@@ -189,17 +196,21 @@ export default function JamScreen() {
             className={phase === 'paused' ? 'countin-strip countin-strip--paused' : 'countin-strip'}
             role="progressbar"
             aria-label={t('countin')}
-            aria-valuemin={1}
-            aria-valuemax={totalBars}
-            aria-valuenow={Math.min(litBars, totalBars)}
-            aria-valuetext={phase === 'paused' ? t('pause') : undefined}
+            aria-valuemin={0}
+            aria-valuemax={leadInBeats}
+            aria-valuenow={Math.min(litBeats, leadInBeats)}
+            aria-valuetext={
+              phase === 'paused'
+                ? t('pause')
+                : `${Math.min(litBeats, leadInBeats)} / ${leadInBeats} ${t('beats')}`
+            }
           >
             <span className="countin-caption">{settings.tempo} BPM</span>
-            <div className="countin-bars">
-              {Array.from({ length: totalBars }, (_, i) => {
-                const lit = i < litBars ? ' lit' : ''
-                const start = i === perSquare ? ' countin-bar--phrase-start' : ''
-                return <span key={i} className={`countin-bar${lit}${start}`} />
+            <div className="countin-beats">
+              {Array.from({ length: leadInBeats }, (_, i) => {
+                const lit = i < litBeats ? ' lit' : ''
+                const start = i === beatsPerPhrase ? ' countin-beat--phrase-start' : ''
+                return <i key={i} className={`beat-dot${lit}${start}`} aria-hidden="true" />
               })}
             </div>
           </div>
@@ -211,6 +222,9 @@ export default function JamScreen() {
           {current.map((bar, i) => {
             const cls =
               i < activeBar ? 'jam-bar past' : i === activeBar ? 'jam-bar active' : 'jam-bar'
+            const litCount =
+              !isPlaying ? 0 : i < activeBar ? bpb : i === activeBar ? activeBeat + 1 : 0
+            let beatOffset = 0
             return (
               <div
                 key={i}
@@ -218,21 +232,28 @@ export default function JamScreen() {
                 role="listitem"
                 aria-current={i === activeBar ? 'true' : undefined}
               >
-                {mergeSegments(bar).map((seg, j) => (
-                  <div
-                    key={j}
-                    className="bar-segment"
-                    style={{ flex: seg.beats }}
-                    aria-label={`${spellChord(seg.chord, flats)}, ${seg.beats} ${t('beats')}`}
-                  >
-                    <span className="seg-chord">{spellChord(seg.chord, flats)}</span>
-                    <span className="seg-beats" aria-hidden="true">
-                      {Array.from({ length: seg.beats }, (_, k) => (
-                        <i key={k} className="beat-dot" />
-                      ))}
-                    </span>
-                  </div>
-                ))}
+                {mergeSegments(bar).map((seg, j) => {
+                  const segStart = beatOffset
+                  beatOffset += seg.beats
+                  return (
+                    <div
+                      key={j}
+                      className="bar-segment"
+                      style={{ flex: seg.beats }}
+                      aria-label={`${spellChord(seg.chord, flats)}, ${seg.beats} ${t('beats')}`}
+                    >
+                      <span className="seg-chord">{spellChord(seg.chord, flats)}</span>
+                      <span className="seg-beats" aria-hidden="true">
+                        {Array.from({ length: seg.beats }, (_, k) => (
+                          <i
+                            key={k}
+                            className={`beat-dot${segStart + k < litCount ? ' lit' : ''}`}
+                          />
+                        ))}
+                      </span>
+                    </div>
+                  )
+                })}
               </div>
             )
           })}

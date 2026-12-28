@@ -1,6 +1,10 @@
 /** Метроном: единый источник времени на AudioContext + lookahead-планировщик клика.
  *  Визуальная синхронизация читает `getBeatIndex()` по rAF (AD-3).
- *  Доля = нота знаменателя размера (длительность задаётся в `start`). */
+ *  Доля = нота знаменателя размера (длительность задаётся в `start`).
+ *
+ *  Отсчёт подготовки — это lead-in: метроном стартует за `leadInBeats` долей до
+ *  позиции песни. `getBeatIndex()` отрицателен в отсчёте и равен 0 в момент старта
+ *  песни; абсолютная позиция песни доступна через `getSongBeat()` (в отсчёте статична). */
 
 const SCHEDULE_INTERVAL_MS = 25
 const LOOKAHEAD_SEC = 0.1
@@ -17,41 +21,57 @@ export class Metronome {
   private schedulerId: number | null = null
   private nextBeat = 0
   private started = false
-  private startBeat = 0
-  private pausedBeat = 0
+  /** Абсолютная доля песни, с которой начинается песня (позиция возобновления). */
+  private songStartBeat = 0
+  /** Долей отсчёта (lead-in) до старта песни. */
+  private leadInBeats = 0
 
   /** Создать/разбудить AudioContext во время жеста пользователя (автоплей-политика). */
   prime(): void {
     this.ensureContext()
   }
 
-  /** beatDuration — длительность одной доли в секундах (с учётом знаменателя размера). */
-  start(beatDuration: number): void {
+  /** beatDuration — длительность одной доли в секундах (с учётом знаменателя размера);
+   *  leadInBeats — сколько долей отсчёта отыграть до старта песни. */
+  start(beatDuration: number, leadInBeats = 0): void {
     if (!Number.isFinite(beatDuration) || beatDuration <= 0) return
     this.stop()
     const ctx = this.ensureContext()
     this.beatDuration = beatDuration
+    this.leadInBeats = Number.isFinite(leadInBeats) ? Math.max(0, Math.floor(leadInBeats)) : 0
     this.startTime = ctx.currentTime
-    this.startBeat = this.pausedBeat
-    this.nextBeat = this.startBeat
+    this.nextBeat = 0
     if (this.masterGain) this.masterGain.gain.setValueAtTime(1, ctx.currentTime)
     this.started = true
     this.schedulerId = setInterval(() => this.schedule(), SCHEDULE_INTERVAL_MS)
   }
 
-  /** Мгновенно глушит клик и фиксирует позицию для возобновления со следующей доли. */
+  /** Мгновенно глушит клик и фиксирует позицию песни (не счётчик отсчёта).
+   *  В отсчёте позиция песни не меняется — возобновление начнёт отсчёт заново. */
   pause(): void {
     if (this.started && this.ctx && this.masterGain) {
-      this.pausedBeat = this.getBeatIndex() + 1
+      const sessionBeat = this.getBeatIndex()
+      if (sessionBeat >= 0) {
+        // Игра шла: возобновляемся со следующей доли.
+        this.songStartBeat = this.songStartBeat + sessionBeat + 1
+      }
       this.masterGain.gain.setValueAtTime(0, this.ctx.currentTime)
     }
     this.stop()
   }
 
+  /** Сессионная доля: отрицательна в отсчёте (-leadInBeats…-1), 0 в момент старта песни.
+   *  Пока метроном не запущен (нет ctx или остановлен) — возвращает -leadInBeats (старт отсчёта). */
   getBeatIndex(): number {
-    if (!this.ctx) return 0
-    if (!this.started) return this.pausedBeat
-    return this.startBeat + Math.floor((this.ctx.currentTime - this.startTime) / this.beatDuration)
+    const ctx = this.ctx
+    if (!this.started || !ctx) return -this.leadInBeats
+    return Math.floor((ctx.currentTime - this.startTime) / this.beatDuration) - this.leadInBeats
+  }
+
+  /** Абсолютная доля песни (>= 0): в отсчёте статична, в игре растёт. */
+  getSongBeat(): number {
+    if (!this.ctx || !this.started) return this.songStartBeat
+    return this.songStartBeat + Math.max(0, this.getBeatIndex())
   }
 
   setClickEnabled(enabled: boolean): void {
@@ -80,10 +100,10 @@ export class Metronome {
     const ctx = this.ctx
     if (!ctx) return
     while (
-      this.startTime + (this.nextBeat - this.startBeat) * this.beatDuration <
+      this.startTime + this.nextBeat * this.beatDuration <
       ctx.currentTime + LOOKAHEAD_SEC
     ) {
-      const time = this.startTime + (this.nextBeat - this.startBeat) * this.beatDuration
+      const time = this.startTime + this.nextBeat * this.beatDuration
       if (this.clickEnabled) this.playClick(time)
       this.nextBeat++
     }
