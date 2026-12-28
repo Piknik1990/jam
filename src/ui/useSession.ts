@@ -7,9 +7,11 @@ export function useSession(): {
   settings: SessionSettings
   phase: Phase
   globalBar: number
+  segmentStartBar: number
   setSettings: (patch: Partial<SessionSettings>) => void
   setPhase: (phase: Phase) => void
   setGlobalBar: (bar: number) => void
+  setSegmentStartBar: (bar: number) => void
 } {
   const settings = useSyncExternalStore(
     session.subscribe,
@@ -26,12 +28,19 @@ export function useSession(): {
     session.getGlobalBar,
     session.getGlobalBar,
   )
+  const segmentStartBar = useSyncExternalStore(
+    session.subscribe,
+    session.getSegmentStartBar,
+    session.getSegmentStartBar,
+  )
   return {
     settings,
     phase,
     globalBar,
+    segmentStartBar,
     setSettings: session.setSettings,
     setPhase: session.setPhase,
     setGlobalBar: session.setGlobalBar,
+    setSegmentStartBar: session.setSegmentStartBar,
   }
 }

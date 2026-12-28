@@ -66,8 +66,8 @@ development_status:
   4-5-тема-тёмная-светлая: done
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-прогрессия-начинается-с-тоники: backlog
+  epic-5: in-progress
+  5-1-прогрессия-начинается-с-тоники: review
   5-2-бит-пульс-и-клик-в-подготовке: backlog
   5-3-подготовка-не-скрывает-контекст: backlog
   5-4-предпросмотр-следующей-фразы-точки: backlog

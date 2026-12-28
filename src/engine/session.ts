@@ -118,6 +118,11 @@ export interface Session {
   setPhase: (phase: Phase) => void
   getGlobalBar: () => number
   setGlobalBar: (bar: number) => void
+  /** Глобальный индекс такта начала текущего тонического сегмента: всегда кратен
+   *  perSquare; сбрасывается вместе с seed/тоникой при модуляции (на старте джема = 0).
+   *  Локальный индекс внутри сегмента = globalBar − segmentStartBar. */
+  getSegmentStartBar: () => number
+  setSegmentStartBar: (bar: number) => void
   subscribe: (listener: () => void) => () => void
 }
 
@@ -130,6 +135,7 @@ export function createSession(initial?: Partial<SessionSettings>): Session {
   })
   let phase: Phase = 'setup'
   let globalBar = 0
+  let segmentStartBar = 0
   const listeners = new Set<() => void>()
   const notify = () => {
     for (const listener of listeners) listener()
@@ -151,6 +157,12 @@ export function createSession(initial?: Partial<SessionSettings>): Session {
     setGlobalBar: (bar) => {
       if (globalBar === bar) return
       globalBar = bar
+      notify()
+    },
+    getSegmentStartBar: () => segmentStartBar,
+    setSegmentStartBar: (bar) => {
+      if (segmentStartBar === bar) return
+      segmentStartBar = bar
       notify()
     },
     subscribe: (listener) => {

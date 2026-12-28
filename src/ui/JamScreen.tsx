@@ -6,6 +6,7 @@ import {
   barsPerSquare,
   beatsPerBar,
   modulationPeriodBars,
+  randomSeed,
   randomTonic,
 } from '../engine/session'
 import { metronome } from '../engine/metronome'
@@ -15,11 +16,13 @@ import { translate } from '../engine/i18n'
 let lastModulatedBar = 0
 
 export default function JamScreen() {
-  const { settings, phase, globalBar, setSettings, setGlobalBar, setPhase } = useSession()
+  const { settings, phase, globalBar, segmentStartBar, setSettings, setGlobalBar, setPhase, setSegmentStartBar } = useSession()
   const t = (key: string) => translate(key, settings.language)
   const perSquare = barsPerSquare(settings.size)
   const windowStartBar = Math.floor(globalBar / perSquare) * perSquare
   const activeBar = globalBar - windowStartBar
+  // Локальный индекс окна внутри текущего тонического сегмента (новый сегмент = новый seed/тоника).
+  const localWindowStartBar = Math.max(0, windowStartBar - segmentStartBar)
   const tonicRef = useRef(settings.tonic)
   tonicRef.current = settings.tonic
   const nextTonicRef = useRef(settings.nextTonic)
@@ -31,10 +34,10 @@ export default function JamScreen() {
         settings.size,
         settings.preset,
         settings.seed,
-        windowStartBar,
+        localWindowStartBar,
         2 * perSquare,
       ),
-    [settings.tonic, settings.size, settings.preset, settings.seed, windowStartBar],
+    [settings.tonic, settings.size, settings.preset, settings.seed, localWindowStartBar],
   )
   const current = plan.slice(0, perSquare)
   const next = plan.slice(perSquare)
@@ -64,7 +67,10 @@ export default function JamScreen() {
           const current = nextTonicRef.current ?? tonicRef.current
           const next = randomTonic(current)
           nextTonicRef.current = next
-          setSettings({ tonic: current, nextTonic: next })
+          // Новый тонический сегмент: новая тоника + новый seed + локальный startBar = 0
+          // (segmentStartBar = граница модуляции, т.е. текущий globalBar = crossedBar).
+          setSettings({ tonic: current, nextTonic: next, seed: randomSeed() })
+          setSegmentStartBar(crossedBar)
         } else if (nextTonicRef.current === null) {
           const next = randomTonic(tonicRef.current)
           nextTonicRef.current = next
@@ -76,7 +82,7 @@ export default function JamScreen() {
     }
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [settings.size, settings.tempo, settings.modulationEnabled, setGlobalBar, setSettings])
+  }, [settings.size, settings.tempo, settings.modulationEnabled, setGlobalBar, setSettings, setSegmentStartBar])
 
   const toggleSound = () => {
     const next = !settings.clickEnabled
