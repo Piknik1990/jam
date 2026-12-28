@@ -35,3 +35,7 @@
 - source_spec: _bmad-output/implementation-artifacts/spec-5-4-предпросмотр-следующей-фразы-точки.md
   summary: Вынести общий компонент <BeatDots count/> (разметка точек дублируется в отсчёте, текущей и следующей фразах).
   evidence: Ревью 5.4: три одинаковых блока точек с разными отступами.
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-5-настройки-слайдер-и-селектор-тоники.md
+  summary: Заменить toggle-button семантику (aria-pressed) на radiogroup/role=radio + roving focus для групп «лад» и «звук».
+  evidence: Ревью 5.5 (BH-6): взаимоисключающие группы лучше передаются ролью radio (a11y).

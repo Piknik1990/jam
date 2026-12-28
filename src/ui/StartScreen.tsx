@@ -1,14 +1,14 @@
 import { useSession } from './useSession'
 import { metronome } from '../engine/metronome'
 import { LANGUAGES, translate, type Language } from '../engine/i18n'
+import { FLAT_NAMES, SHARP_NAMES, parseTonic, spellChord } from '../engine/chords'
+import { clampTempo, TEMPO_MAX, TEMPO_MIN, tonicToString } from '../engine/settings-ui'
 import {
   PRESETS,
   SIZE_DENOMINATORS,
   SIZE_NUMERATORS,
-  TONIC_OPTIONS,
   generateRandomSettings,
   randomSeed,
-  type SessionSettings,
   type Theme,
 } from '../engine/session'
 
@@ -24,20 +24,41 @@ export default function StartScreen() {
   const { settings, setSettings, setPhase } = useSession()
   const [numerator, denominator] = settings.size.split('/').map(Number)
   const t = (key: string) => translate(key, settings.language)
+  const flats = settings.useFlats
+
+  const tonicChord = parseTonic(settings.tonic)
+  const tonicPitch = tonicChord.root
+  const isMinor = tonicChord.quality === 'minor'
+  const soundLabels = flats ? FLAT_NAMES : SHARP_NAMES
+
+  const setTonic = (pitch: number, minor: boolean) => {
+    setSettings({ tonic: tonicToString(pitch, minor) })
+  }
 
   const handleStart = () => {
     metronome.prime()
     if (settings.mode === 'random') {
       setSettings({ ...generateRandomSettings(), nextTonic: null })
     } else {
-      const patch: Partial<SessionSettings> = { seed: randomSeed(), nextTonic: null }
-      if (!Number.isFinite(settings.tempo) || settings.tempo <= 0) {
-        patch.tempo = 100
-      }
-      setSettings(patch)
+      setSettings({
+        seed: randomSeed(),
+        nextTonic: null,
+        tempo: clampTempo(settings.tempo),
+      })
     }
     setPhase('countin')
   }
+
+  const modulationToggle = (
+    <label className="modulation-toggle">
+      <input
+        type="checkbox"
+        checked={settings.modulationEnabled}
+        onChange={(e) => setSettings({ modulationEnabled: e.target.checked })}
+      />
+      {t('modulation')}
+    </label>
+  )
 
   return (
     <main className="start-screen">
@@ -69,58 +90,103 @@ export default function StartScreen() {
 
       {settings.mode === 'manual' && (
         <div className="settings">
-          <label className="field">
-            <span>{t('tempo')}</span>
-            <input
-              type="number"
-              min={20}
-              max={300}
-              value={settings.tempo}
-              onChange={(e) => setSettings({ tempo: Number(e.target.value) || 0 })}
-            />
-          </label>
-          <label className="field">
-            <span>{t('tonic')}</span>
-            <select
-              value={settings.tonic}
-              onChange={(e) => setSettings({ tonic: e.target.value })}
+          {/* Главный слой — темп + тоника: всегда развёрнут, самые частые параметры. */}
+          <section className="settings-layer settings-layer--primary">
+            <div className="field field--tempo">
+              <label className="field-label" htmlFor="tempo-input">
+                {t('tempo')}
+              </label>
+              <div className="tempo-control">
+                <button
+                  type="button"
+                  className="step-btn"
+                  aria-label={t('tempo.minus')}
+                  onClick={() => setSettings({ tempo: clampTempo(settings.tempo - 1) })}
+                >
+                  ←
+                </button>
+                <input
+                  type="range"
+                  className="tempo-slider"
+                  min={TEMPO_MIN}
+                  max={TEMPO_MAX}
+                  step={1}
+                  value={clampTempo(settings.tempo)}
+                  onChange={(e) => setSettings({ tempo: Number(e.target.value) })}
+                  aria-label={t('tempo.slider')}
+                />
+                <button
+                  type="button"
+                  className="step-btn"
+                  aria-label={t('tempo.plus')}
+                  onClick={() => setSettings({ tempo: clampTempo(settings.tempo + 1) })}
+                >
+                  →
+                </button>
+                <input
+                  type="number"
+                  id="tempo-input"
+                  className="tempo-input"
+                  min={TEMPO_MIN}
+                  max={TEMPO_MAX}
+                  value={settings.tempo}
+                  onChange={(e) => setSettings({ tempo: clampTempo(Number(e.target.value)) })}
+                />
+              </div>
+            </div>
+
+            <div className="tonic-selector">
+              <span className="field-label">{t('tonic')}</span>
+              <div className="tonic-mode" role="group" aria-label={t('tonic.mode')}>
+                <button
+                  type="button"
+                  className={`tonic-btn tonic-btn--mode${!isMinor ? ' is-active' : ''}`}
+                  aria-pressed={!isMinor}
+                  onClick={() => setTonic(tonicPitch, false)}
+                >
+                  {t('major')}
+                </button>
+                <button
+                  type="button"
+                  className={`tonic-btn tonic-btn--mode${isMinor ? ' is-active' : ''}`}
+                  aria-pressed={isMinor}
+                  onClick={() => setTonic(tonicPitch, true)}
+                >
+                  {t('minor')}
+                </button>
+              </div>
+              <div className="tonic-sounds" role="group" aria-label={t('tonic.sound')}>
+                {soundLabels.map((label, pitch) => (
+                  <button
+                    key={pitch}
+                    type="button"
+                    className={`tonic-btn${pitch === tonicPitch ? ' is-active' : ''}`}
+                    aria-pressed={pitch === tonicPitch}
+                    onClick={() => setTonic(pitch, isMinor)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="tonic-preview" aria-live="polite">
+                <span className="tonic-preview-label">{t('tonic.preview')}</span>
+                <span className="tonic-preview-value">{spellChord(tonicChord, flats)}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="accidental-toggle"
+              onClick={() => setSettings({ useFlats: !flats })}
+              aria-pressed={flats}
+              aria-label={t('flats.toggle')}
             >
-              {TONIC_OPTIONS.map((tonic) => (
-                <option key={tonic} value={tonic}>
-                  {tonic}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="field">
-            <span>{t('size')}</span>
-            <span className="size-inputs">
-              <select
-                aria-label={t('size.numerator')}
-                value={numerator}
-                onChange={(e) => setSettings({ size: `${e.target.value}/${denominator}` })}
-              >
-                {SIZE_NUMERATORS.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-              <span className="size-sep">/</span>
-              <select
-                aria-label={t('size.denominator')}
-                value={denominator}
-                onChange={(e) => setSettings({ size: `${numerator}/${e.target.value}` })}
-              >
-                {SIZE_DENOMINATORS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </div>
-          <fieldset className="preset-select">
+              {flats ? t('flats.flats') : t('flats.sharps')}
+            </button>
+          </section>
+
+          {/* Вторичный слой — ритм: поменьше. */}
+          <fieldset className="preset-select settings-layer settings-layer--secondary">
             <legend>{t('rhythm')}</legend>
             {PRESETS.map((p) => (
               <label key={p}>
@@ -142,17 +208,46 @@ export default function StartScreen() {
               </label>
             ))}
           </fieldset>
+
+          {/* Свёрнутый слой — размер + модуляция: редкие параметры. */}
+          <details className="settings-layer settings-layer--advanced">
+            <summary>{t('advanced')}</summary>
+            <div className="advanced-body">
+              <div className="field">
+                <span>{t('size')}</span>
+                <span className="size-inputs">
+                  <select
+                    aria-label={t('size.numerator')}
+                    value={numerator}
+                    onChange={(e) => setSettings({ size: `${e.target.value}/${denominator}` })}
+                  >
+                    {SIZE_NUMERATORS.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="size-sep">/</span>
+                  <select
+                    aria-label={t('size.denominator')}
+                    value={denominator}
+                    onChange={(e) => setSettings({ size: `${numerator}/${e.target.value}` })}
+                  >
+                    {SIZE_DENOMINATORS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              </div>
+              {modulationToggle}
+            </div>
+          </details>
         </div>
       )}
 
-      <label className="modulation-toggle">
-        <input
-          type="checkbox"
-          checked={settings.modulationEnabled}
-          onChange={(e) => setSettings({ modulationEnabled: e.target.checked })}
-        />
-        {t('modulation')}
-      </label>
+      {settings.mode !== 'manual' && modulationToggle}
 
       <label className="field">
         <span>{t('language')}</span>
