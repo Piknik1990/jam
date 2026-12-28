@@ -31,3 +31,7 @@
 - source_spec: _bmad-output/implementation-artifacts/spec-5-2-бит-пульс-и-клик-в-подготовке.md
   summary: Сбрасывать songStartBeat (и segmentStartBar/lastModulatedBar) при старте нового джема.
   evidence: Латентно: нет пути из игры в setup без перезагрузки (BH-4).
+
+- source_spec: _bmad-output/implementation-artifacts/spec-5-4-предпросмотр-следующей-фразы-точки.md
+  summary: Вынести общий компонент <BeatDots count/> (разметка точек дублируется в отсчёте, текущей и следующей фразах).
+  evidence: Ревью 5.4: три одинаковых блока точек с разными отступами.

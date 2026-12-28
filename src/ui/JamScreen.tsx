@@ -260,14 +260,23 @@ export default function JamScreen() {
         </div>
       </div>
 
-      <div className="jam-next" aria-label={t('next.square')}>
+      <div className="jam-next">
         <span className="next-label">{t('next.square')}</span>
-        <div className="jam-square-next" role="list">
+        <div className="jam-square-next" role="list" aria-label={t('next.square')}>
           {next.map((bar, i) => (
             <div key={i} className="jam-bar-next" role="listitem">
               {mergeSegments(bar).map((seg, j) => (
-                <span key={j} className="next-seg">
-                  {spellChord(seg.chord, flats)}
+                <span
+                  key={j}
+                  className="next-seg"
+                  aria-label={`${spellChord(seg.chord, flats)}, ${seg.beats} ${t('beats')}`}
+                >
+                  <span className="next-seg-chord" aria-hidden="true">{spellChord(seg.chord, flats)}</span>
+                  <span className="next-seg-beats" aria-hidden="true">
+                    {Array.from({ length: seg.beats }, (_, k) => (
+                      <i key={k} className="beat-dot" />
+                    ))}
+                  </span>
                 </span>
               ))}
             </div>
