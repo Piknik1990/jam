@@ -51,12 +51,23 @@ body {
   overflow: hidden;
 }
 
-.start-panel-logo {
+.start-logo {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 20;
   font-size: 56px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--ill-ink);
+}
+
+.start-flats {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
 }
 
 .illustration {
@@ -595,6 +606,11 @@ body {
   margin-left: 18px;
 }
 
+/* Разделитель тактов: вдвое меньше, чем между фразами. */
+.countin-beat--bar-start {
+  margin-left: 9px;
+}
+
 /* Замерло в ч/б: на паузе отсчёт замирает и обесцвечивается. */
 .countin-strip--paused {
   filter: grayscale(1);
@@ -805,11 +821,6 @@ body {
 .tonic-preview-value {
   font-size: 28px;
   font-weight: 800;
-}
-
-/* Тумблер ♯/♭ в настройках — по ширине контента, не растягивать на весь слой. */
-.settings .accidental-toggle {
-  align-self: flex-start;
 }
 
 /* --- Язык и тема в нижнем левом углу (5.9) --- */

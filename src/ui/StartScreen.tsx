@@ -14,6 +14,9 @@ import SoloGuitarist from './illustrations/SoloGuitarist'
 import Band from './illustrations/Band'
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 
+/** Порядок вывода звуков тоники: от A (A A# B C C# …). */
+const PITCH_ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]
+
 export default function StartScreen() {
   const { settings, setSettings, setPhase } = useSession()
   const [numerator, denominator] = settings.size.split('/').map(Number)
@@ -56,8 +59,17 @@ export default function StartScreen() {
 
   return (
     <main className="start-screen">
+      <span className="start-logo">JAM</span>
+      <button
+        type="button"
+        className="accidental-toggle start-flats"
+        onClick={() => setSettings({ useFlats: !flats })}
+        aria-pressed={flats}
+        aria-label={t('flats.toggle')}
+      >
+        {flats ? t('flats.flats') : t('flats.sharps')}
+      </button>
       <div className="start-panel start-panel--left" aria-hidden="true">
-        <span className="start-panel-logo">JAM</span>
         <SoloGuitarist />
       </div>
 
@@ -156,7 +168,7 @@ export default function StartScreen() {
                 </button>
               </div>
               <div className="tonic-sounds" role="group" aria-label={t('tonic.sound')}>
-                {soundLabels.map((label, pitch) => (
+                {PITCH_ORDER.map((pitch) => (
                   <button
                     key={pitch}
                     type="button"
@@ -164,7 +176,7 @@ export default function StartScreen() {
                     aria-pressed={pitch === tonicPitch}
                     onClick={() => setTonic(pitch, isMinor)}
                   >
-                    {label}
+                    {soundLabels[pitch]}
                   </button>
                 ))}
               </div>
@@ -173,16 +185,6 @@ export default function StartScreen() {
                 <span className="tonic-preview-value">{spellChord(tonicChord, flats)}</span>
               </div>
             </div>
-
-            <button
-              type="button"
-              className="accidental-toggle"
-              onClick={() => setSettings({ useFlats: !flats })}
-              aria-pressed={flats}
-              aria-label={t('flats.toggle')}
-            >
-              {flats ? t('flats.flats') : t('flats.sharps')}
-            </button>
           </section>
 
           {/* Вторичный слой — ритм: поменьше. */}

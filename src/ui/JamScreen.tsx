@@ -143,7 +143,7 @@ export default function JamScreen() {
 
   const isPaused = phase === 'paused'
   const isPlaying = phase === 'playing'
-  const activeBeat = isPlaying ? songBeat % bpb : -1
+  const activeBeat = songBeat % bpb
 
   return (
     <main className="jam-screen">
@@ -215,11 +215,19 @@ export default function JamScreen() {
                 : `${Math.min(litBeats, leadInBeats)} / ${leadInBeats} ${t('beats')}`
             }
           >
+            <span className="countin-caption">{t('countin')}</span>
             <span className="countin-caption">{settings.tempo} BPM</span>
             <div className="countin-beats">
               {Array.from({ length: leadInBeats }, (_, i) => {
                 const lit = i < litBeats ? ' lit' : ''
-                const start = i === beatsPerPhrase ? ' countin-beat--phrase-start' : ''
+                const start =
+                  i === 0
+                    ? ''
+                    : i % beatsPerPhrase === 0
+                      ? ' countin-beat--phrase-start'
+                      : i % bpb === 0
+                        ? ' countin-beat--bar-start'
+                        : ''
                 return <i key={i} className={`beat-dot${lit}${start}`} aria-hidden="true" />
               })}
             </div>
@@ -230,10 +238,14 @@ export default function JamScreen() {
       <div className="jam-current">
         <div className="jam-phrase" role="list" aria-label={t('current.phrase')}>
           {current.map((bar, i) => {
+            const showBeatProgress = isPlaying || isPaused
             const cls =
-              i < activeBar ? 'jam-bar past' : i === activeBar ? 'jam-bar active' : 'jam-bar'
-            const litCount =
-              !isPlaying ? 0 : i < activeBar ? bpb : i === activeBar ? activeBeat + 1 : 0
+              i === activeBar
+                ? 'jam-bar active'
+                : i < activeBar && isPlaying
+                  ? 'jam-bar past'
+                  : 'jam-bar'
+            const litCount = !showBeatProgress ? 0 : i < activeBar ? bpb : i === activeBar ? activeBeat + 1 : 0
             let beatOffset = 0
             return (
               <div
