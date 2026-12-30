@@ -29,21 +29,6 @@ npm run preview  # preview the production build
 - Clean **engine** (`src/engine/`) with no React/DOM — progression, metronome (Web Audio), persistence, i18n — plus a thin **UI** (`src/ui/`).
 - No state-management or CSS framework libraries.
 
-## Deploy
-
-The build output is `dist/` — any static host works.
-
-**Vercel (recommended, zero config):**
-
-1. Push this repo to GitHub.
-2. Go to <https://vercel.com> → **Add New Project** → import the GitHub repo.
-3. The **Vite** preset is auto-detected — just click **Deploy**.
-
-**Netlify:**
-
-1. Go to <https://netlify.com> → **Add new site** → **Import an existing project** → GitHub.
-2. Build command: `npm run build`, publish directory: `dist`.
-
 ## License
 
 [MIT](LICENSE)
